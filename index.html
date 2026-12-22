@@ -3114,18 +3114,16 @@ window.toggleBio = function (full, short) {
 
 // ---------- STREAM SERVERS ----------
 const SERVERS = [
-  { n: "Server 1", m: "https://primeflix.ru/player/movie/", t: "https://primeflix.ru/player/tv/" },
-  { n: "Server 2", m: "https://hdplay4u.tv/", t: "https://hdplay4u.tv/series/", useImdb: true },
-  { n: "Server 3", m: "https://streams.iqsmartgames.com/embed/movie/", t: "https://streams.iqsmartgames.com/embed/tv/", key: "?key=e11a7debaaa4f5d25b671706ffe4d2acb56efbd4" },
-  { n: "Server 4", m: "https://vidfast.vc/movie/", t: "https://netplayz.icu/watch?type=tv&id=" },
-  { n: "Server 5", m: "https://nxsha.space/embed/movie/", t: "https://nxsha.space/embed/tv/" },
-  { n: "Server 6", m: "https://www.viduki.net/1/movie/", t: "https://www.viduki.net/1/tv/" },
-  { n: "Server 7", m: "https://bingr.one/watch/movie/", t: "https://bingr.one/watch/tv/" },
-  { n: "Server 8", m: "https://vidnest.fun/movie/", t: "https://vidnest.fun/tv/" },
-  { n: "Server 9", m: "https://screenscape.me/embed?type=movie&tmdb=", t: "https://screenscape.me/embed?type=tv&tmdb=" },
-  { n: "Server 10", m: "https://tgvid.lovable.app/embed/movie/", t: "https://tgvid.lovable.app/embed/tv/" },
-  { n: "Server 11", m: "https://vidstuck.cc/embed/movie/", t: "https://vidstuck.cc/embed/tv/" },
-  { n: "Server 12", m: "https://zxcstream.cc/player/movie/", t: "https://zxcstream.cc/player/tv/" }
+  { n: "Aethoflix", m: "https://embed.aethoflix.live/embed/movie/", t: "https://embed.aethoflix.live/embed/tv/" },
+  { n: "Hdhub4u", m: "https://hdplay4u.tv/", t: "https://hdplay4u.tv/series/", useImdb: true },
+  { n: "Vidfast", m: "https://vidfast.vc/movie/", t: "https://netplayz.icu/watch?type=tv&id=" },
+  { n: "Nxsha", m: "https://nxsha.space/embed/movie/", t: "https://nxsha.space/embed/tv/" },
+  { n: "Viduki", m: "https://www.viduki.net/1/movie/", t: "https://www.viduki.net/1/tv/" },
+  { n: "Vidnest", m: "https://vidnest.fun/movie/", t: "https://vidnest.fun/tv/" },
+  { n: "Screenscape", m: "https://screenscape.me/embed?type=movie&tmdb=", t: "https://screenscape.me/embed?type=tv&tmdb=" },
+  { n: "Tgvid Love", m: "https://tgvid.lovable.app/embed/movie/", t: "https://tgvid.lovable.app/embed/tv/" },
+  { n: "Vidstuck", m: "https://vidstuck.cc/embed/movie/", t: "https://vidstuck.cc/embed/tv/" },
+  { n: "Zxcstream", m: "https://zxcstream.cc/player/movie/", t: "https://zxcstream.cc/player/tv/" }
 ];
 
 function buildServerButtons(init = false) {
