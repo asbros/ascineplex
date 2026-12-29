@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AS CINEPLEX</title>
+
+  <!-- Google Sans + Plus Jakarta Sans Fallback -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Google Material Symbols Rounded Icons -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0,0" />
+
+  <!-- SweetAlert2 & HLS.js -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+  <!-- Vidstack Player CSS -->
+  <link rel="stylesheet" href="https://cdn.vidstack.io/player/theme.css" />
+  <link rel="stylesheet" href="https://cdn.vidstack.io/player/video.css" />
+
+  <link href='https://asbros.github.io/ascineplex/manifest.json' rel='manifest' />
+  <link href='https://i.imgur.com/ZEQdTSH.png' rel='shortcut icon' type='image/x-icon' />
+ 
+  <style>
+    /* Dynamic System Theme Variables (Default: Dark) */
+    :root {
+      --bg: #0b0c10;
+      --surface: #15171e;
+      --surface-2: #222530;
+      --input-bg: #1b1e28;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #ffffff;
+      --muted: #9ca3af;
+      --accent: #e50914;
+      --badge-yellow: #f5c518;
+      --pill-active-bg: #ffffff;
+      --pill-active-text: #0b0c10;
+      --btn-primary-bg: #ffffff;
+      --btn-primary-text: #0b0c10;
+      --btn-info-bg: rgba(255, 255, 255, 0.2);
+      --rank-stroke: rgba(255, 255, 255, 0.45);
+      --header-bg: rgba(11, 12, 16, 0.94);
+      --hero-fade: #0b0c10;
+      --loader-bg: #0d0e12;
+      --sugg-bg: #121822;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg: #f4f5f7;
+        --surface: #ffffff;
+        --surface-2: #e5e7eb;
+        --input-bg: #e9ecf1;
+        --border: rgba(0, 0, 0, 0.1);
+        --text: #111827;
+        --muted: #4b5563;
+        --pill-active-bg: #111827;
+        --pill-active-text: #ffffff;
+        --btn-primary-bg: #111827;
+        --btn-primary-text: #ffffff;
+        --rank-stroke: rgba(17, 24, 39, 0.35);
+        --header-bg: rgba(244, 245, 247, 0.95);
+        --hero-fade: #f4f5f7;
+        --loader-bg: #e5e7eb;
+        --sugg-bg: #ffffff;
+      }
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-2: #e5e7eb;
+      --input-bg: #e9ecf1;
+      --border: rgba(0, 0, 0, 0.1);
+      --text: #111827;
+      --muted: #4b5563;
+      --pill-active-bg: #111827;
+      --pill-active-text: #ffffff;
+      --btn-primary-bg: #111827;
+      --btn-primary-text: #ffffff;
+      --rank-stroke: rgba(17, 24, 39, 0.35);
+      --header-bg: rgba(244, 245, 247, 0.95);
+      --hero-fade: #f4f5f7;
+      --loader-bg: #e5e7eb;
+      --sugg-bg: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Google Sans', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Force Google Sans inside all SweetAlert2 Popups & Toasts */
+    .swal2-container, .swal2-popup, .swal2-title, .swal2-html-container,
+    .swal2-input, .swal2-confirm, .swal2-cancel, .swal2-styled, .swal2-toast, .swal2-popup * {
+      font-family: 'Google Sans', 'Plus Jakarta Sans', sans-serif !important;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pageFadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes tabFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 75% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .page-animate { animation: pageFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    .tab-animate { animation: tabFadeIn 0.24s ease; }
+
+    /* Red Circular Image Loader */
+    .img-loading-wrap { position: relative; background: var(--loader-bg); overflow: hidden; }
+    .img-loading-wrap::before {
+      content: ''; position: absolute; top: 50%; left: 50%;
+      width: 26px; height: 26px; margin: -13px 0 0 -13px;
+      border-radius: 50%; border: 2.5px solid transparent;
+      border-top-color: var(--accent); border-right-color: var(--accent);
+      animation: spin 0.75s linear infinite; z-index: 1; transition: opacity 0.25s ease;
+    }
+    .img-loading-wrap.loaded::before { opacity: 0; pointer-events: none; }
+    .img-loading-wrap img { opacity: 0; transition: opacity 0.35s ease, filter 0.35s ease, transform 0.35s ease; }
+    .img-loading-wrap.loaded img { opacity: 1; }
+
+    .material-symbols-rounded { font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24; user-select: none; vertical-align: middle; }
+    .material-symbols-rounded.filled { font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24; }
+
+    .container { max-width: 1050px; margin: 0 auto; }
+
+    /* ================= DEDICATED FULL-SCREEN PLAYER PAGE (#watch/...) ================= */
+    #playerPage {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: #000000;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100vw;
+    }
+
+    .player-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .player-back-circle {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); cursor: pointer; display: grid; place-items: center;
+      flex-shrink: 0; transition: transform 0.15s, background 0.2s;
+    }
+    .player-back-circle:active { transform: scale(0.9); }
+
+    .player-servers-bar {
+      display: flex; align-items: center; gap: 8px;
+      overflow-x: auto; scrollbar-width: none; flex: 1; padding: 2px 0;
+    }
+    .player-servers-bar::-webkit-scrollbar { display: none; }
+
+    .server-pill {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      transition: background 0.2s, color 0.2s, transform 0.15s;
+    }
+    .server-pill:active { transform: scale(0.94); }
+    .server-pill.active { background: var(--accent); color: #ffffff; border-color: transparent; }
+
+    .player-iframe-wrap { flex: 1; position: relative; width: 100%; height: 100%; background: #000; overflow: hidden; }
+    .player-iframe-wrap iframe { width: 100%; height: 100%; border: none; display: block; background: #000; }
+
+    .player-loader {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 12px;
+      background: #000; color: #9ca3af; font-size: 0.85rem; z-index: 2;
+      pointer-events: none; transition: opacity 0.25s ease;
+    }
+
+    .player-spinner {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 3px solid transparent; border-top-color: var(--accent); border-right-color: var(--accent);
+      animation: spin 0.75s linear infinite;
+    }
+
+    /* Auto-Hide Header in Mobile Landscape & Fullscreen */
+    @media (orientation: landscape) and (max-height: 600px) {
+      #playerPage .player-header { display: none !important; }
+    }
+
+    #playerPage.is-fullscreen .player-header,
+    #playerPage:fullscreen .player-header { display: none !important; }
+
+    /* ================= HOMEPAGE STYLES ================= */
+    #homePage { padding-bottom: 0; }
+
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--header-bg); backdrop-filter: blur(12px);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo { font-size: 1.35rem; font-weight: 800; color: var(--accent); letter-spacing: -0.4px; cursor: pointer; }
+    .header-icons { display: flex; align-items: center; gap: 6px; }
+
+    .icon-btn {
+      background: transparent; border: none; color: var(--text);
+      cursor: pointer; width: 38px; height: 38px; border-radius: 50%;
+      display: grid; place-items: center; transition: background 0.2s, transform 0.15s;
+    }
+    .icon-btn:hover { background: var(--surface-2); }
+    .icon-btn:active { transform: scale(0.92); }
+
+    #homeNavPills { display: flex; gap: 8px; padding: 10px 14px 14px; }
+    #homeNavPills .pill { flex: 1; justify-content: center; padding: 9px 6px; font-size: 0.78rem; gap: 4px; min-width: 0; }
+    #homeNavPills .pill .material-symbols-rounded { font-size: 1rem; }
+
+    .pills-bar { display: flex; gap: 8px; padding: 10px 14px 12px; overflow-x: auto; scrollbar-width: none; }
+    .pills-bar::-webkit-scrollbar { display: none; }
+
+    .pill {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+      transition: background 0.2s, color 0.2s, transform 0.15s;
+    }
+    .pill .material-symbols-rounded { font-size: 1.05rem; }
+    .pill:active { transform: scale(0.95); }
+    .pill.active { background: var(--pill-active-bg); color: var(--pill-active-text); border-color: transparent; }
+
+    /* ================= HERO TOP 10 CAROUSEL ================= */
+    .hero-carousel-wrap { padding: 0 14px 24px; position: relative; }
+    .hero-slider { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; border-radius: 18px; gap: 12px; }
+    .hero-slider::-webkit-scrollbar { display: none; }
+
+    .hero-slide {
+      flex: 0 0 100%; scroll-snap-align: center;
+      position: relative; min-height: 440px; border-radius: 18px;
+      overflow: hidden; display: flex; flex-direction: column;
+      justify-content: flex-end; padding: 24px 18px 22px;
+      text-align: center; box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+      background: var(--loader-bg);
+    }
+
+    .hero-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; z-index: 0; }
+    .hero-slide::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgba(0,0,0,0.95) 10%, rgba(0,0,0,0.5) 55%, rgba(0,0,0,0.12) 100%); }
+    .hero-rank-badge { position: absolute; top: 14px; left: 14px; z-index: 3; background: rgba(229, 9, 20, 0.92); color: #fff; font-size: 0.74rem; font-weight: 800; padding: 5px 10px; border-radius: 999px; letter-spacing: 0.5px; }
+    .hero-content { position: relative; z-index: 2; color: #ffffff; max-width: 520px; margin: 0 auto; width: 100%; }
+    .hero-title { font-size: clamp(1.7rem, 6vw, 2.5rem); font-weight: 800; text-transform: uppercase; line-height: 1.08; margin-bottom: 10px; }
+    .hero-meta { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; color: #e5e7eb; margin-bottom: 10px; font-weight: 600; }
+    .rating-pill { background: var(--badge-yellow); color: #000; padding: 2px 7px; border-radius: 4px; font-size: 0.72rem; font-weight: 800; display: inline-flex; align-items: center; gap: 2px; }
+    .hero-overview { font-size: 0.84rem; color: #d1d5db; line-height: 1.45; margin-bottom: 16px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .hero-buttons { display: flex; flex-direction: column; gap: 10px; }
+    .btn-play-hero, .btn-info-hero { width: 100%; padding: 11px; border-radius: 999px; font-weight: 700; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.15s; }
+    .btn-play-hero:active, .btn-info-hero:active { transform: scale(0.98); }
+    .btn-play-hero { border: none; background: #ffffff; color: #0b0c10; }
+    .btn-info-hero { border: 1px solid rgba(255, 255, 255, 0.25); background: var(--btn-info-bg); color: #ffffff; backdrop-filter: blur(8px); font-weight: 600; }
+    .hero-dots { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+    .hero-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--surface-2); border: none; cursor: pointer; transition: width 0.25s ease, background 0.25s ease; }
+    .hero-dot.active { width: 22px; background: var(--accent); }
+
+    /* ================= ROWS & POSTERS ================= */
+    .row-section { margin-bottom: 26px; }
+    .row-header { padding: 0 16px 10px; display: flex; align-items: center; justify-content: space-between; }
+    .row-header h3 { font-size: 1.08rem; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+    .row-header h3 .material-symbols-rounded { color: var(--muted); font-size: 1.25rem; }
+    .row-header-link { background: transparent; border: none; color: var(--muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; }
+    .carousel { display: flex; gap: 12px; overflow-x: auto; padding: 4px 16px 8px; scrollbar-width: none; scroll-behavior: smooth; }
+    .carousel::-webkit-scrollbar { display: none; }
+
+    .poster-card { position: relative; min-width: 124px; width: 124px; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; cursor: pointer; flex-shrink: 0; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+    .poster-card:hover { transform: translateY(-3px) scale(1.03); }
+    .poster-card:active { transform: scale(0.96); }
+    .poster-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .history-play-chip {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%); z-index: 3;
+      width: 38px; height: 38px; border-radius: 50%;
+      background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      color: #ffffff; display: grid; place-items: center; pointer-events: none;
+    }
+    .history-play-chip .material-symbols-rounded { font-size: 1.45rem; }
+
+    .watchlist-remove-btn { position: absolute; top: 6px; right: 6px; z-index: 4; width: 28px; height: 28px; border-radius: 50%; border: none; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(6px); color: #ffffff; cursor: pointer; display: grid; place-items: center; }
+    .watchlist-remove-btn:hover { background: var(--accent); }
+    .watchlist-remove-btn .material-symbols-rounded { font-size: 1.05rem; }
+
+    .actor-name-overlay { position: absolute; inset: auto 0 0 0; padding: 26px 8px 8px; background: linear-gradient(to top, rgba(0,0,0,0.95) 20%, transparent); color: #fff; text-align: center; z-index: 2; }
+    .actor-name-overlay strong { display: block; font-size: 0.78rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .actor-name-overlay span { display: block; font-size: 0.68rem; color: #d1d5db; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .badge-top10 { position: absolute; top: 0; left: 6px; z-index: 2; background: var(--accent); color: #fff; font-size: 0.6rem; font-weight: 800; line-height: 1; padding: 4px 5px; border-radius: 0 0 4px 4px; text-align: center; }
+    .badge-bottom { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); z-index: 2; background: var(--accent); color: #fff; font-size: 0.62rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
+
+    .top10-item { display: flex; align-items: flex-end; flex-shrink: 0; cursor: pointer; padding-left: 4px; }
+    .rank-num { font-size: 6.2rem; font-weight: 800; line-height: 0.82; color: transparent; -webkit-text-stroke: 2.5px var(--rank-stroke); margin-right: -18px; z-index: 1; user-select: none; }
+    .top10-item .poster-card { z-index: 2; box-shadow: -6px 0 14px rgba(0, 0, 0, 0.45); }
+
+    /* ================= FOOTER ================= */
+    .site-footer {
+      margin-top: 24px;
+      padding: 28px 18px 36px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      text-align: center;
+    }
+
+    .footer-brand {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.3px;
+      margin-bottom: 10px;
+    }
+
+    .footer-tmdb-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      transition: border-color 0.2s;
+    }
+
+    .footer-tmdb-badge:hover { border-color: #01b4e4; }
+    .footer-tmdb-dot { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, #90cea1, #01b4e4); }
+
+    .footer-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 440px;
+      margin: 0 auto 8px;
+    }
+
+    .footer-copy {
+      font-size: 0.72rem;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+
+    /* ================= SUB-PAGES ================= */
+    .sub-page { display: none; min-height: 100vh; padding-bottom: 50px; }
+    .search-header-sticky { position: sticky; top: 0; z-index: 100; background: var(--header-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .search-topbar { padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+    .search-topbar h3 { font-size: 1.15rem; font-weight: 700; flex: 1; }
+    .search-input-wrap { flex: 1; display: flex; align-items: center; gap: 10px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; }
+    .search-input-wrap .material-symbols-rounded { color: var(--muted); font-size: 1.3rem; }
+    .search-input-wrap input { flex: 1; background: transparent; border: none; outline: none; color: var(--text); font-size: 0.96rem; }
+    .search-input-wrap input::placeholder { color: var(--muted); }
+    .search-clear-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; display: none; place-items: center; }
+
+    .suggestions-box { display: none; background: var(--sugg-bg); border-bottom: 1px solid var(--border); animation: tabFadeIn 0.18s ease; }
+    .suggestion-row { display: flex; align-items: center; gap: 12px; padding: 13px 18px; cursor: pointer; border-bottom: 1px solid var(--border); font-size: 0.96rem; }
+    .suggestion-row:last-child { border-bottom: none; }
+    .suggestion-row:hover { background: var(--surface-2); }
+    .suggestion-row .material-symbols-rounded { font-size: 1.25rem; color: var(--text); opacity: 0.9; }
+    .suggestion-row .sugg-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .suggestion-row strong { font-weight: 700; color: var(--text); }
+    .suggestion-row .in-cat { color: var(--muted); font-weight: 400; margin-left: 4px; }
+
+    .search-body { padding: 14px 14px 20px; }
+    .search-section-label { font-size: 0.85rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 14px; color: var(--text); }
+    .browse-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (min-width: 640px) { .browse-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; } }
+    .browse-grid .poster-card { width: 100%; min-width: unset; border-radius: 10px; }
+
+    .load-more-wrap { display: none; justify-content: center; padding: 24px 0 8px; }
+    .load-more-arrow-btn { width: 48px; height: 48px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); color: var(--text); cursor: pointer; display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
+    .load-more-arrow-btn .material-symbols-rounded { font-size: 1.7rem; }
+    .load-more-arrow-btn.loading .material-symbols-rounded { animation: spin 0.75s linear infinite; }
+
+    /* ================= LIVE CHANNELS & LIVE SPORTS ================= */
+    .live-player-box { display: none; margin: 0 14px 16px; background: #000; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .live-player-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .live-player-header h4 { font-size: 0.9rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .live-player-box video { width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; }
+
+    .live-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; }
+    .channel-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; cursor: pointer; display: flex; flex-direction: column; gap: 10px; transition: transform 0.2s, border-color 0.2s; }
+    .channel-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .channel-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .channel-logo-wrap { width: 44px; height: 44px; border-radius: 10px; background: var(--surface-2); overflow: hidden; display: grid; place-items: center; flex-shrink: 0; }
+    .channel-logo-wrap img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+    .live-pill { display: inline-flex; align-items: center; gap: 5px; background: rgba(229, 9, 20, 0.16); color: var(--accent); font-size: 0.66rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulseDot 1.2s infinite; }
+    .channel-card h4 { font-size: 0.88rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .channel-card p { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ================= DOWNLOAD OPTIONS LIST ================= */
+    .dl-options-list { display: flex; flex-direction: column; gap: 10px; max-height: 55vh; overflow-y: auto; text-align: left; padding: 4px 2px; }
+    .dl-option-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+    .dl-option-info { flex: 1; min-width: 0; }
+    .dl-option-badges { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
+    .dl-quality-badge { background: var(--accent); color: #fff; font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; text-transform: uppercase; }
+    .dl-size-badge { font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+    .dl-file-name { font-size: 0.8rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.9; }
+    .dl-action-btn { background: var(--accent); color: #fff; text-decoration: none; padding: 8px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .dl-action-btn .material-symbols-rounded { font-size: 1.05rem; }
+
+    /* ================= SETTINGS PAGE ================= */
+    .settings-group { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 18px; }
+    .settings-group-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); padding: 0 4px 8px; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 16px; border-bottom: 1px solid var(--border); }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .setting-left .material-symbols-rounded { color: var(--accent); font-size: 1.35rem; flex-shrink: 0; }
+    .setting-left h4 { font-size: 0.94rem; font-weight: 600; }
+    .setting-left p { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .setting-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .setting-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 7px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .setting-btn.danger { color: var(--accent); border-color: rgba(229, 9, 20, 0.35); }
+    .setting-select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+      max-width: 140px;
+    }
+
+    /* ================= DETAILS & ACTOR PAGE ================= */
+    #detailsPage { display: none; min-height: 100vh; padding-bottom: 50px; }
+    .detail-hero { position: relative; width: 100%; height: 320px; overflow: hidden; }
+    .detail-hero img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; }
+    .detail-hero::after { content: ''; position: absolute; inset: 0; z-index: 2; background: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.12) 40%, var(--hero-fade) 100%); }
+    .detail-back-btn { position: fixed; top: 16px; left: 16px; z-index: 150; width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(8px); color: #ffffff; cursor: pointer; display: grid; place-items: center; }
+
+    .detail-body { position: relative; z-index: 3; margin-top: -55px; padding: 0 18px; max-width: 820px; margin-left: auto; margin-right: auto; }
+    .detail-title { font-size: clamp(1.85rem, 6vw, 2.6rem); font-weight: 800; text-transform: uppercase; line-height: 1.1; margin-bottom: 10px; }
+    .detail-tmdb { color: var(--accent); font-weight: 700; font-size: 0.92rem; margin-bottom: 8px; }
+    .detail-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 600; margin-bottom: 12px; }
+    .detail-overview { font-size: 0.92rem; color: var(--muted); line-height: 1.55; margin-bottom: 14px; }
+    .detail-overview-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .bio-clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    .read-more-btn { background: transparent; border: none; color: var(--accent); font-size: 0.84rem; font-weight: 700; cursor: pointer; margin-top: 8px; padding: 0; }
+    .detail-genres-inline { font-size: 0.88rem; font-weight: 600; margin-bottom: 20px; }
+    .detail-genres-inline span { color: var(--muted); margin: 0 6px; font-weight: 400; }
+
+    .btn-watch-now { width: 100%; padding: 13px; border-radius: 10px; border: none; background: var(--btn-primary-bg); color: var(--btn-primary-text); font-size: 1rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 22px; }
+    .action-bar { display: flex; justify-content: space-around; align-items: center; padding: 6px 0 34px; }
+    .action-item { background: transparent; border: none; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; font-size: 0.8rem; color: var(--muted); }
+    .action-item .material-symbols-rounded { font-size: 1.5rem; color: var(--text); }
+    .action-item.active .material-symbols-rounded, .action-item.active { color: var(--accent); }
+
+    /* Vidstack Inline Trailer Player */
+    .detail-player { display: none; width: 100%; background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 26px; animation: tabFadeIn 0.25s ease; }
+    .detail-player media-player { width: 100%; --video-border-radius: 12px; --video-brand: var(--accent); }
+
+    .detail-tabs { display: flex; gap: 26px; border-bottom: 1px solid var(--border); margin-bottom: 24px; overflow-x: auto; scrollbar-width: none; }
+    .detail-tab { background: transparent; border: none; color: var(--muted); font-size: 1.02rem; font-weight: 700; padding-bottom: 12px; cursor: pointer; position: relative; white-space: nowrap; }
+    .detail-tab.active { color: var(--text); }
+    .detail-tab.active::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 2.5px; background: var(--text); }
+
+    .social-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 22px; }
+    .social-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--text); text-decoration: none; font-size: 0.82rem; font-weight: 600; }
+    .social-pill .material-symbols-rounded { font-size: 1.05rem; color: var(--accent); }
+
+    .season-tabs { display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; }
+    .season-tab { background: transparent; border: none; color: var(--muted); font-size: 0.92rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .season-tab.active { color: var(--text); font-weight: 700; }
+
+    .ep-controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    .ep-ctrl-btn { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .ep-ctrl-btn .material-symbols-rounded { font-size: 1.05rem; }
+
+    .episodes-list { display: flex; flex-direction: column; gap: 18px; margin-bottom: 28px; }
+    .ep-row { display: flex; align-items: center; gap: 14px; cursor: pointer; padding: 6px; margin: -6px; border-radius: 12px; transition: background 0.2s ease; }
+    .ep-row:hover { background: var(--surface); }
+
+    .ep-thumb { position: relative; width: 136px; height: 80px; border-radius: 10px; overflow: hidden; flex-shrink: 0; }
+    .ep-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; filter: blur(11px) brightness(0.8); transform: scale(1.12); }
+    .ep-row.is-watched .ep-thumb img { filter: blur(0) brightness(1); transform: scale(1); }
+    .ep-play-overlay { position: absolute; bottom: 6px; left: 8px; z-index: 2; color: #fff; font-size: 1.35rem; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85); }
+    .ep-watched-badge { position: absolute; top: 7px; right: 7px; z-index: 3; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; display: none; place-items: center; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); }
+    .ep-watched-badge .material-symbols-rounded { font-size: 14px; font-weight: 700; }
+    .ep-row.is-watched .ep-watched-badge { display: grid; animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .ep-right { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 7px; }
+    .ep-top-line { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .ep-top-line h4 { font-size: 0.96rem; font-weight: 700; line-height: 1.25; color: var(--text); }
+    .ep-actions { display: flex; align-items: center; gap: 16px; flex-shrink: 0; padding-top: 1px; }
+    .ep-icon-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+    .ep-icon-btn .material-symbols-rounded { font-size: 1.2rem; }
+    .ep-icon-btn.watched { color: var(--accent); }
+    .ep-meta-line { font-size: 0.8rem; color: var(--text); font-weight: 600; line-height: 1.45; }
+    .ep-meta-line .dot { color: var(--muted); margin: 0 5px; }
+    .ep-meta-line .watched-text { color: var(--muted); font-weight: 500; display: inline-block; }
+
+    .info-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-top: 24px; }
+    .info-card h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: 10px; }
+    .info-card-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
+    .info-card-meta .red { color: var(--accent); font-weight: 700; }
+    .info-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .info-block { margin-top: 14px; }
+    .info-grid-2 .info-block { margin-top: 0; }
+    .info-block label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 3px; }
+    .info-block div { font-size: 0.92rem; line-height: 1.45; font-weight: 500; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== DEDICATED PLAYER PAGE (#watch/...) ==================== -->
+  <div id="playerPage">
+    <div class="player-header" id="playerHeader">
+      <button class="player-back-circle" onclick="goBack()" title="Back">
+        <span class="material-symbols-rounded">arrow_back</span>
+      </button>
+      <div class="player-servers-bar" id="playerServersBar"></div>
+    </div>
+    <div class="player-iframe-wrap">
+      <div class="player-loader" id="playerLoader">
+        <div class="player-spinner"></div>
+        <span id="playerLoaderText">Loading stream...</span>
+      </div>
+      <iframe id="playerIframe" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="origin"></iframe>
+    </div>
+  </div>
+
+  <!-- ==================== HOMEPAGE VIEW ==================== -->
+  <div id="homePage" class="page-animate">
+    <header>
+      <div class="logo" id="logoBtn">AS CINEPLEX</div>
+      <div class="header-icons">
+        <button class="icon-btn" id="searchNavBtn" title="Search"><span class="material-symbols-rounded">search</span></button>
+        <button style="display: none;" class="icon-btn" id="themeBtn" title="Theme"><span class="material-symbols-rounded" id="themeIcon">contrast</span></button>
+        <button class="icon-btn" id="watchlistNavBtn" title="My Watchlist"><span class="material-symbols-rounded">favorite</span></button>
+      </div>
+    </header>
+
+    <div class="container">
+      <div id="homeNavPills">
+        <button class="pill" data-route="#live-channels"><span class="material-symbols-rounded">live_tv</span> Live Channels</button>
+        <button class="pill" data-route="#live-sports"><span class="material-symbols-rounded">sports_cricket</span> Live Sports</button>
+        <button class="pill" data-route="#settings"><span class="material-symbols-rounded">settings</span> Settings</button>
+      </div>
+
+      <section class="hero-carousel-wrap">
+        <div class="hero-slider" id="heroSlider"></div>
+        <div class="hero-dots" id="heroDots"></div>
+      </section>
+
+      <!-- Homepage Watch History Section -->
+      <div id="homeHistoryContainer"></div>
+
+      <div id="rowsContainer"></div>
+    </div>
+
+    <!-- Site Footer with TMDB Attribution -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-brand">AS CINEPLEX</div>
+        <a class="footer-tmdb-badge" href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">
+          <span class="footer-tmdb-dot"></span> Powered by TMDB
+        </a>
+        <p class="footer-note">
+          This product uses the TMDB API but is not endorsed or certified by TMDB. All movie, TV show metadata, and images are provided by The Movie Database.
+        </p>
+        <div class="footer-copy">© 2026 AS CINEPLEX. All rights reserved.</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== LIVE CHANNELS PAGE (#live-channels) ==================== -->
+  <div id="liveChannelsPage" class="sub-page page-animate">
+    <div class="container">
+      <div class="search-header-sticky">
+        <div class="search-topbar">
+          <button class="icon-btn" onclick="goBack()" title="Back"><span class="material-symbols-rounded">arrow_back</span></button>
+          <h3>Live Channels</h3>
+        </div>
+        <div style="padding: 0 14px 10px;">
+          <div class="search-input-wrap">
+            <span class="material-symbols-rounded">search</span>
+            <input type="text" id="channelSearchInput" placeholder="Search 10,000+ IPTV channels..." autocomplete="off" />
+          </div>
+        </div>
+        <div class="pills-bar" id="channelCatPills" style="padding: 0 14px 12px;"></div>
+      </div>
+
+      <div class="live-player-box" id="liveChannelPlayerBox" style="margin-top:14px;">
+        <div class="live-player-header">
+          <h4 id="liveChannelPlayerTitle">Playing</h4>
+          <button class="icon-btn" onclick="stopLivePlayer('liveChannelPlayerBox', 'liveChannelVideo')"><span class="material-symbols-rounded">close</span></button>
+        </div>
+        <video id="liveChannelVideo" controls autoplay playsinline></video>
+      </div>
+
+      <div class="search-body">
+        <div class="live-grid" id="liveChannelsGrid"></div>
+        <div class="load-more-wrap" id="channelsLoadMoreWrap">
+          <button class="load-more-arrow-btn" id="channelsLoadMoreBtn" title="Load More Channels">
+            <span class="material-symbols-rounded">expand_more</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LIVE SPORTS PAGE (#live-sports) ==================== -->
+  <div id="liveSportsPage" class="sub-page page-animate">
+    <div class="container">
+      <div class="search-header-sticky">
+        <div class="search-topbar">
+          <button class="icon-btn" onclick="goBack()" title="Back"><span class="material-symbols-rounded">arrow_back</span></button>
+          <h3>Live Sports</h3>
+        </div>
+        <div style="padding: 0 14px 12px;">
+          <div class="search-input-wrap">
+            <span class="material-symbols-rounded">search</span>
+            <input type="text" id="sportsSearchInput" placeholder="Search live sports channels..." autocomplete="off" />
+          </div>
+        </div>
+      </div>
+
+      <div class="live-player-box" id="liveSportsPlayerBox" style="margin-top:14px;">
+        <div class="live-player-header">
+          <h4 id="liveSportsPlayerTitle">Playing</h4>
+          <button class="icon-btn" onclick="stopLivePlayer('liveSportsPlayerBox', 'liveSportsVideo')"><span class="material-symbols-rounded">close</span></button>
+        </div>
+        <video id="liveSportsVideo" controls autoplay playsinline></video>
+      </div>
+
+      <div class="search-body">
+        <div class="live-grid" id="liveSportsGrid"></div>
+        <div class="load-more-wrap" id="sportsLoadMoreWrap">
+          <button class="load-more-arrow-btn" id="sportsLoadMoreBtn" title="Load More Sports">
+            <span class="material-symbols-rounded">expand_more</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS PAGE (#settings) ==================== -->
+  <div id="settingsPage" class="sub-page page-animate">
+    <div class="container">
+      <div class="search-header-sticky">
+        <div class="search-topbar">
+          <button class="icon-btn" onclick="goBack()" title="Back"><span class="material-symbols-rounded">arrow_back</span></button>
+          <h3>Settings</h3>
+        </div>
+      </div>
+      <div class="search-body" id="settingsBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== SEARCH PAGE (#search) ==================== -->
+  <div id="searchPage" class="sub-page page-animate">
+    <div class="container">
+      <div class="search-header-sticky">
+        <div class="search-topbar">
+          <button class="icon-btn" onclick="goBack()" title="Back"><span class="material-symbols-rounded">arrow_back</span></button>
+          <div class="search-input-wrap">
+            <span class="material-symbols-rounded">search</span>
+            <input type="text" id="liveSearchInput" placeholder="Movies, series and actors..." autocomplete="off" />
+            <button class="search-clear-btn" id="searchClearBtn" title="Clear"><span class="material-symbols-rounded">close</span></button>
+          </div>
+        </div>
+        <div class="suggestions-box" id="suggestionsBox"></div>
+        <div class="pills-bar" id="searchFilterPills" style="justify-content:center; padding: 8px 14px 12px;">
+          <button class="pill active" data-sfilter="movie">Movies</button>
+          <button class="pill" data-sfilter="tv">Series</button>
+          <button class="pill" data-sfilter="person">Actors</button>
+        </div>
+      </div>
+
+      <div class="search-body">
+        <div class="search-section-label" id="searchSectionLabel">TRENDING MOVIES</div>
+        <div class="browse-grid" id="searchBrowseGrid"></div>
+        <div class="load-more-wrap" id="searchLoadMoreWrap">
+          <button class="load-more-arrow-btn" id="searchLoadMoreBtn" title="Load More">
+            <span class="material-symbols-rounded" id="loadMoreIcon">expand_more</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== WATCHLIST PAGE (#watchlist) ==================== -->
+  <div id="watchlistPage" class="sub-page page-animate">
+    <div class="container">
+      <div class="search-header-sticky">
+        <div class="search-topbar">
+          <button class="icon-btn" onclick="goBack()" title="Back"><span class="material-symbols-rounded">arrow_back</span></button>
+          <h3>My Watchlist</h3>
+          <button class="icon-btn" id="clearWatchlistBtn" title="Clear All"><span class="material-symbols-rounded">delete_sweep</span></button>
+        </div>
+      </div>
+      <div class="search-body">
+        <div class="browse-grid" id="watchlistGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== WATCH HISTORY PAGE (#history) ==================== -->
+  <div id="historyPage" class="sub-page page-animate">
+    <div class="container">
+      <div class="search-header-sticky">
+        <div class="search-topbar">
+          <button class="icon-btn" onclick="goBack()" title="Back"><span class="material-symbols-rounded">arrow_back</span></button>
+          <h3>Watch History</h3>
+          <button class="icon-btn" id="clearHistoryPageBtn" title="Clear All"><span class="material-symbols-rounded">delete_sweep</span></button>
+        </div>
+      </div>
+      <div class="search-body">
+        <div class="browse-grid" id="historyGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DETAILS & ACTOR PAGE ==================== -->
+  <div id="detailsPage" class="page-animate">
+    <button class="detail-back-btn" onclick="goBack()" title="Back"><span class="material-symbols-rounded">arrow_back</span></button>
+    <div id="detailsContainer"></div>
+  </div>
+
+  <script>
+    const KEY = '6b4357c41d9c606e4d7ebe2f4a8850ea';
+    const BASE = 'https://api.themoviedb.org/3';
+    const POSTER = 'https://image.tmdb.org/t/p/w342';
+    const BACKDROP = 'https://image.tmdb.org/t/p/w780';
+    const CAST_IMG = 'https://image.tmdb.org/t/p/w185';
+    const STILL_IMG = 'https://image.tmdb.org/t/p/w300';
+
+    const TGDL_V2_BASE = 'https://noisy-sunset-a158.anshukumar72210.workers.dev/api/v2';
+    const IPTV_ALL_URL = 'https://iptv-org.github.io/iptv/index.m3u';
+    const IPTV_SPORTS_URL = 'https://iptv-org.github.io/iptv/categories/sports.m3u';
+
+    const SERVERS = [
+      { n: "Hdhub4u", m: "https://hdplay4u.net/", t: "https://hdplay4u.net/series/", useImdb: true },
+      { n: "Aethoflix", m: "https://embed.aethoflix.live/embed/movie/", t: "https://embed.aethoflix.live/embed/tv/" },
+      { n: "Vidbolt", m: "https://vidbolt.st/movie/", t: "https://vidbolt.st/tv/" },
+      { n: "Nxsha", m: "https://nxsha.space/embed/movie/", t: "https://nxsha.space/embed/tv/" },
+      { n: "Viduki", m: "https://www.viduki.net/1/movie/", t: "https://www.viduki.net/1/tv/" },
+      { n: "Vidnest", m: "https://vidnest.fun/movie/", t: "https://vidnest.fun/tv/" },
+      { n: "Screenscape", m: "https://screenscape.me/embed?type=movie&tmdb=", t: "https://screenscape.me/embed?type=tv&tmdb=" },
+      { n: "Tgvid Love", m: "https://tgvid.lovable.app/embed/movie/", t: "https://tgvid.lovable.app/embed/tv/" },
+      { n: "Vidstuck", m: "https://vidstuck.cc/embed/movie/", t: "https://vidstuck.cc/embed/tv/" },
+      { n: "Zxcstream", m: "https://zxcstream.cc/player/movie/", t: "https://zxcstream.cc/player/tv/" }
+    ];
+
+    function createBrandFallback(w, h) {
+      const cx = w / 2, cy = h / 2, minDim = Math.min(w, h);
+      const asSize = Math.round(minDim * 0.24), subSize = Math.round(minDim * 0.085);
+      const badgeW = Math.round(asSize * 1.9), badgeH = Math.round(asSize * 1.25);
+      const badgeX = Math.round(cx - badgeW / 2), badgeY = Math.round(cy - badgeH * 0.72);
+      const radius = Math.round(badgeH * 0.22);
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+          <defs>
+            <radialGradient id="bgGrad" cx="50%" cy="45%" r="70%"><stop offset="0%" stop-color="#20232d"/><stop offset="100%" stop-color="#0d0e12"/></radialGradient>
+            <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff1e27"/><stop offset="100%" stop-color="#b80710"/></linearGradient>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#bgGrad)"/>
+          <rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="12" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="2"/>
+          <rect x="${badgeX}" y="${badgeY}" width="${badgeW}" height="${badgeH}" rx="${radius}" fill="url(#redGrad)"/>
+          <text x="${cx}" y="${badgeY + badgeH * 0.72}" text-anchor="middle" fill="#ffffff" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="${asSize}" letter-spacing="1">AS</text>
+          <text x="${cx}" y="${badgeY + badgeH + subSize * 1.65}" text-anchor="middle" fill="#e5e7eb" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="${subSize}" letter-spacing="${Math.max(2, Math.round(subSize * 0.22))}">CINEPLEX</text>
+        </svg>
+      `.trim();
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    const FALLBACK_POSTER = createBrandFallback(342, 513);
+    const FALLBACK_BACKDROP = createBrandFallback(780, 439);
+    const FALLBACK_STILL = createBrandFallback(300, 169);
+    const FALLBACK_PROFILE = createBrandFallback(185, 278);
+
+    function attachImgLoader(wrapEl, imgEl, src, fallbackUrl) {
+      wrapEl.classList.remove('loaded');
+      const finish = () => wrapEl.classList.add('loaded');
+      imgEl.onload = finish;
+      imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = fallbackUrl; finish(); };
+      imgEl.src = src;
+      if (imgEl.complete && imgEl.naturalWidth > 0) finish();
+    }
+
+    let homeLoaded = false;
+    let heroAutoTimer = null;
+    let heroCurrentIndex = 0;
+    let heroAutoSlide = localStorage.getItem('ascineplex_autoslide') !== 'false';
+    let defaultMovieServer = localStorage.getItem('ascineplex_default_movie_server') || SERVERS[0].n;
+    let defaultTvServer = localStorage.getItem('ascineplex_default_tv_server') || SERVERS[0].n;
+    let searchFilter = 'movie', searchPageNum = 1, searchTotalPages = 1, searchTimer = null;
+    let watchlist = JSON.parse(localStorage.getItem('ascineplex_watchlist') || '[]');
+    let watchHistory = JSON.parse(localStorage.getItem('ascineplex_watch_history') || '[]');
+    let watchedEpisodes = JSON.parse(localStorage.getItem('ascineplex_watched_eps') || '{}');
+
+    let activeHls = null;
+    let activeTrailerPlayer = null;
+    let allIptvChannels = [], filteredIptvChannels = [], iptvShownCount = 60, iptvActiveCat = 'All';
+    let allSportsChannels = [], filteredSportsChannels = [], sportsShownCount = 60;
+
+    function saveWatchHistoryItem({ id, media_type, title, poster_path, season = 1, episode = 1 }) {
+      watchHistory = watchHistory.filter(h => !(String(h.id) === String(id) && h.media_type === media_type));
+      watchHistory.unshift({
+        id: Number(id),
+        media_type,
+        title: title || 'Untitled',
+        poster_path: poster_path || null,
+        season: media_type === 'tv' ? Number(season) : null,
+        episode: media_type === 'tv' ? Number(episode) : null,
+        watchedAt: Date.now()
+      });
+      if (watchHistory.length > 50) watchHistory = watchHistory.slice(0, 50);
+      localStorage.setItem('ascineplex_watch_history', JSON.stringify(watchHistory));
+    }
+
+    function destroyTrailerPlayer() {
+      if (activeTrailerPlayer) {
+        try { activeTrailerPlayer.destroy(); } catch (e) {}
+        activeTrailerPlayer = null;
+      }
+      const box = document.getElementById('detailPlayer');
+      if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+      const btn = document.getElementById('detailTrailerBtn');
+      if (btn) btn.classList.remove('active');
+    }
+
+    // ================= DYNAMIC SYSTEM THEME =================
+    const themeModes = ['system', 'dark', 'light'];
+    let currentTheme = localStorage.getItem('ascineplex_theme') || 'system';
+
+    function applyTheme(mode) {
+      currentTheme = mode;
+      localStorage.setItem('ascineplex_theme', mode);
+      const iconEl = document.getElementById('themeIcon');
+      if (mode === 'system') {
+        document.documentElement.removeAttribute('data-theme');
+        if (iconEl) iconEl.textContent = 'contrast';
+      } else {
+        document.documentElement.setAttribute('data-theme', mode);
+        if (iconEl) iconEl.textContent = mode === 'dark' ? 'dark_mode' : 'light_mode';
+      }
+    }
+    applyTheme(currentTheme);
+
+    function isDarkActive() {
+      if (currentTheme === 'dark') return true;
+      if (currentTheme === 'light') return false;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
+    function swalTheme() {
+      return isDarkActive()
+        ? { background: '#15171e', color: '#ffffff', confirmButtonColor: '#e50914' }
+        : { background: '#ffffff', color: '#111827', confirmButtonColor: '#e50914' };
+    }
+
+    function showToast(icon, title) {
+      Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2000, icon, title, ...swalTheme() });
+    }
+
+    async function fetchTMDB(endpoint) {
+      const sep = endpoint.includes('?') ? '&' : '?';
+      try {
+        const res = await fetch(`${BASE}${endpoint}${sep}api_key=${KEY}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (err) { console.error(err); return null; }
+    }
+
+    function formatRuntime(mins) {
+      if (!mins) return 'N/A';
+      const h = Math.floor(mins / 60), m = mins % 60;
+      return h > 0 ? `${h}h ${m}m` : `${m}m`;
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return 'N/A';
+      return new Date(dateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function calcAge(birthday, deathday) {
+      if (!birthday) return '';
+      const b = new Date(birthday), end = deathday ? new Date(deathday) : new Date();
+      let age = end.getFullYear() - b.getFullYear();
+      const m = end.getMonth() - b.getMonth();
+      if (m < 0 || (m === 0 && end.getDate() < b.getDate())) age--;
+      return ` (${age} yrs)`;
+    }
+
+    // ================= DEDICATED PLAYER PAGE LOGIC =================
+    function buildServerUrl(server, { type, tmdbId, imdbId, season, episode }) {
+      const targetId = server.useImdb ? (imdbId || tmdbId) : tmdbId;
+      if (type === 'movie') return `${server.m}${targetId}`;
+      if (server.n === "Hdhub4u") {
+        const sPad = String(season).padStart(2, '0');
+        const ePad = String(episode).padStart(2, '0');
+        return `${server.t}${targetId}/s-${sPad}/ep-${ePad}`;
+      }
+      if (server.t.includes('?')) return `${server.t}${targetId}&season=${season}&episode=${episode}`;
+      return `${server.t}${targetId}/${season}/${episode}`;
+    }
+
+    async function openPlayerPage({ type, id, season = 1, episode = 1 }) {
+      const playerPage = document.getElementById('playerPage');
+      const serversBar = document.getElementById('playerServersBar');
+      const iframe = document.getElementById('playerIframe');
+      const loader = document.getElementById('playerLoader');
+      const loaderText = document.getElementById('playerLoaderText');
+
+      playerPage.style.display = 'flex';
+      loader.style.opacity = '1';
+      loaderText.textContent = 'Preparing servers...';
+      iframe.src = 'about:blank';
+
+      let imdbId = null;
+      const meta = await fetchTMDB(`/${type}/${id}?append_to_response=external_ids`);
+      if (meta) {
+        imdbId = meta.external_ids?.imdb_id || meta.imdb_id || null;
+        saveWatchHistoryItem({
+          id,
+          media_type: type,
+          title: meta.title || meta.name || 'Untitled',
+          poster_path: meta.poster_path,
+          season,
+          episode
+        });
+      }
+
+      // Use user's chosen Default Server for Movie or TV
+      const preferredName = type === 'movie' ? defaultMovieServer : defaultTvServer;
+      let startIdx = SERVERS.findIndex(s => s.n === preferredName);
+      if (startIdx < 0) startIdx = 0;
+
+      function loadServer(index) {
+        const srv = SERVERS[index];
+        serversBar.querySelectorAll('.server-pill').forEach((btn, i) => btn.classList.toggle('active', i === index));
+        if (srv.useImdb && !imdbId) showToast('warning', `${srv.n} ke liye IMDb ID nahi mili`);
+        const embedUrl = buildServerUrl(srv, { type, tmdbId: id, imdbId, season, episode });
+        loader.style.opacity = '1';
+        loaderText.textContent = `Loading ${srv.n}...`;
+        iframe.onload = () => { loader.style.opacity = '0'; };
+        iframe.src = embedUrl;
+      }
+
+      serversBar.innerHTML = '';
+      SERVERS.forEach((srv, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `server-pill ${idx === startIdx ? 'active' : ''}`;
+        btn.textContent = srv.n;
+        btn.onclick = () => loadServer(idx);
+        serversBar.appendChild(btn);
+      });
+
+      loadServer(startIdx);
+      serversBar.children[startIdx]?.scrollIntoView({ inline: 'center', behavior: 'smooth' });
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      const playerPage = document.getElementById('playerPage');
+      if (playerPage) playerPage.classList.toggle('is-fullscreen', !!document.fullscreenElement);
+    });
+
+    function openWatchRoute(type, id, season = 1, episode = 1) {
+      if (type === 'movie') window.location.hash = `#watch/movie/${id}`;
+      else window.location.hash = `#watch/tv/${id}/${season}/${episode}`;
+    }
+
+    // ================= TGDL v2 DOWNLOADER (CLOUDFLARE WORKER) =================
+    async function fetchTgdlJson(url) {
+      const res = await fetch(url);
+      const text = await res.text();
+      return JSON.parse(text);
+    }
+
+    async function openDownloadModal({ type, id, season = null, episode = null, title = 'Download' }) {
+      const v2Url = type === 'movie'
+        ? `${TGDL_V2_BASE}/movie/${id}`
+        : `${TGDL_V2_BASE}/tv/${id}/${season}/${episode}`;
+
+      Swal.fire({
+        title: 'Fetching Download Links...',
+        text: title,
+        allowOutsideClick: false,
+        showConfirmButton: false,
+        didOpen: () => Swal.showLoading(),
+        ...swalTheme()
+      });
+
+      try {
+        const data = await fetchTgdlJson(v2Url);
+        let files = Array.isArray(data?.downloads) ? data.downloads : [];
+        if (!files.length && data?.download_url) {
+          files = [{ name: data.name || title, quality: data.quality || 'HD', size: data.size || '', download_url: data.download_url, source: data.source || '', server: data.server || '' }];
+        }
+        if (!files.length) {
+          Swal.fire({ icon: 'info', title: 'No Downloads Found', text: 'Is title ke liye abhi koi file available nahi hai.', confirmButtonText: 'OK', ...swalTheme() });
+          return;
+        }
+
+        const qualities = ['All', ...new Set(files.map(f => (f.quality || 'HD').toUpperCase()))];
+        const renderRows = (filterQ) => {
+          const filtered = filterQ === 'All' ? files : files.filter(f => (f.quality || 'HD').toUpperCase() === filterQ);
+          return filtered.map(f => {
+            const metaTag = [f.source, f.server].filter(Boolean).join(' • ');
+            const name = (f.name || title).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return `
+              <div class="dl-option-row">
+                <div class="dl-option-info">
+                  <div class="dl-option-badges">
+                    <span class="dl-quality-badge">${f.quality || 'HD'}</span>
+                    ${f.size ? `<span class="dl-size-badge">${f.size}</span>` : ''}
+                    ${metaTag ? `<span class="dl-size-badge">• ${metaTag}</span>` : ''}
+                  </div>
+                  <div class="dl-file-name" title="${name}">${name}</div>
+                </div>
+                <a class="dl-action-btn" href="${f.download_url || '#'}" target="_blank" rel="noopener noreferrer">
+                  <span class="material-symbols-rounded">download</span> Get
+                </a>
+              </div>
+            `;
+          }).join('');
+        };
+
+        Swal.fire({
+          title: 'Download Options',
+          html: `
+            <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">${title} (${files.length} links)</p>
+            <div id="dlQualityTabs" style="display:flex; gap:6px; overflow-x:auto; padding-bottom:10px; scrollbar-width:none;">
+              ${qualities.map((q, i) => `<button class="pill ${i === 0 ? 'active' : ''}" data-dlq="${q}" style="padding:5px 12px; font-size:0.76rem;">${q}</button>`).join('')}
+            </div>
+            <div class="dl-options-list" id="dlOptionsList">${renderRows('All')}</div>
+          `,
+          confirmButtonText: 'Close',
+          width: 500,
+          didOpen: () => {
+            const tabs = document.getElementById('dlQualityTabs'), listEl = document.getElementById('dlOptionsList');
+            tabs.addEventListener('click', (e) => {
+              const btn = e.target.closest('button[data-dlq]');
+              if (!btn) return;
+              tabs.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+              btn.classList.add('active');
+              listEl.innerHTML = renderRows(btn.dataset.dlq);
+            });
+          },
+          ...swalTheme()
+        });
+      } catch (err) {
+        console.error('TGDL error:', err);
+        Swal.fire({
+          icon: 'error',
+          title: 'Download Fetch Failed',
+          text: 'Server ya network error aa raha hai. Thodi der baad try karo.',
+          confirmButtonText: 'Close',
+          ...swalTheme()
+        });
+      }
+    }
+
+    // ================= M3U PARSER & HLS PLAYER =================
+    function parseM3U(text) {
+      const lines = text.split(/\r?\n/), channels = [];
+      let current = null;
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (line.startsWith('#EXTINF:')) {
+          const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
+          const groupMatch = line.match(/group-title="([^"]*)"/i);
+          const commaIdx = line.lastIndexOf(',');
+          current = {
+            name: (commaIdx > -1 ? line.slice(commaIdx + 1).trim() : '') || 'Live Channel',
+            logo: logoMatch ? logoMatch[1] : '',
+            group: groupMatch && groupMatch[1] ? groupMatch[1].split(';')[0] : 'General'
+          };
+        } else if (line && !line.startsWith('#') && current) {
+          current.url = line; channels.push(current); current = null;
+        }
+      }
+      return channels;
+    }
+
+    function stopLivePlayer(boxId, videoId) {
+      if (activeHls) { activeHls.destroy(); activeHls = null; }
+      const video = document.getElementById(videoId);
+      if (video) { video.pause(); video.removeAttribute('src'); video.load(); }
+      const box = document.getElementById(boxId);
+      if (box) box.style.display = 'none';
+    }
+
+    function playLiveStream(channel, boxId, videoId, titleId) {
+      stopLivePlayer('liveChannelPlayerBox', 'liveChannelVideo');
+      stopLivePlayer('liveSportsPlayerBox', 'liveSportsVideo');
+      const box = document.getElementById(boxId), video = document.getElementById(videoId);
+      document.getElementById(titleId).textContent = channel.name;
+      box.style.display = 'block';
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      if (Hls.isSupported() && channel.url.includes('.m3u8')) {
+        activeHls = new Hls();
+        activeHls.loadSource(channel.url);
+        activeHls.attachMedia(video);
+        activeHls.on(Hls.Events.ERROR, (e, data) => { if (data.fatal) showToast('error', 'Stream offline ya CORS blocked hai'); });
+      } else {
+        video.src = channel.url;
+        video.play().catch(() => showToast('error', 'Stream browser mein play nahi ho paya'));
+      }
+    }
+
+    // ================= HASH ROUTER =================
+    function openItemPage(id, type) { window.location.hash = `#${type}${id}`; }
+    function goBack() { if (window.history.length > 1) window.history.back(); else window.location.hash = ''; }
+
+    function hideAllPages() {
+      destroyTrailerPlayer();
+      stopLivePlayer('liveChannelPlayerBox', 'liveChannelVideo');
+      stopLivePlayer('liveSportsPlayerBox', 'liveSportsVideo');
+      const pIframe = document.getElementById('playerIframe');
+      if (pIframe) pIframe.src = 'about:blank';
+      ['homePage', 'searchPage', 'watchlistPage', 'historyPage', 'detailsPage', 'liveChannelsPage', 'liveSportsPage', 'settingsPage', 'playerPage']
+        .forEach(id => document.getElementById(id).style.display = 'none');
+      document.getElementById('detailsContainer').innerHTML = '';
+    }
+
+    function handleRoute() {
+      const hash = window.location.hash;
+      const watchMovieMatch = hash.match(/^#watch\/movie\/(\d+)$/);
+      const watchTvMatch = hash.match(/^#watch\/tv\/(\d+)\/(\d+)\/(\d+)$/);
+      const movieMatch = hash.match(/^#movie(\d+)$/);
+      const tvMatch = hash.match(/^#tv(\d+)$/);
+      const personMatch = hash.match(/^#person(\d+)$/);
+
+      hideAllPages();
+
+      if (watchMovieMatch) {
+        openPlayerPage({ type: 'movie', id: watchMovieMatch[1] });
+      } else if (watchTvMatch) {
+        openPlayerPage({ type: 'tv', id: watchTvMatch[1], season: watchTvMatch[2], episode: watchTvMatch[3] });
+      } else if (movieMatch) {
+        document.getElementById('detailsPage').style.display = 'block';
+        window.scrollTo(0, 0);
+        renderDetailsPage(movieMatch[1], 'movie');
+      } else if (tvMatch) {
+        document.getElementById('detailsPage').style.display = 'block';
+        window.scrollTo(0, 0);
+        renderDetailsPage(tvMatch[1], 'tv');
+      } else if (personMatch) {
+        document.getElementById('detailsPage').style.display = 'block';
+        window.scrollTo(0, 0);
+        renderActorPage(personMatch[1]);
+      } else if (hash === '#search') {
+        document.getElementById('searchPage').style.display = 'block';
+        window.scrollTo(0, 0);
+        initSearchPage();
+      } else if (hash === '#watchlist') {
+        document.getElementById('watchlistPage').style.display = 'block';
+        window.scrollTo(0, 0);
+        renderWatchlistPage();
+      } else if (hash === '#history') {
+        document.getElementById('historyPage').style.display = 'block';
+        window.scrollTo(0, 0);
+        renderHistoryPage();
+      } else if (hash === '#live-channels') {
+        document.getElementById('liveChannelsPage').style.display = 'block';
+        window.scrollTo(0, 0);
+        initLiveChannelsPage();
+      } else if (hash === '#live-sports') {
+        document.getElementById('liveSportsPage').style.display = 'block';
+        window.scrollTo(0, 0);
+        initLiveSportsPage();
+      } else if (hash === '#settings') {
+        document.getElementById('settingsPage').style.display = 'block';
+        window.scrollTo(0, 0);
+        renderSettingsPage();
+      } else {
+        document.getElementById('homePage').style.display = 'block';
+        renderHomeHistoryRow();
+        if (!homeLoaded) { homeLoaded = true; loadHomepage(); }
+      }
+    }
+
+    window.addEventListener('hashchange', handleRoute);
+
+    // ================= WATCH HISTORY (HOMEPAGE ROW + DEDICATED PAGE) =================
+    function createHistoryCard(item, showRemoveBtn = false) {
+      const imgUrl = item.poster_path ? `${POSTER}${item.poster_path}` : FALLBACK_POSTER;
+      const badgeLabel = item.media_type === 'tv'
+        ? `S${item.season || 1} E${item.episode || 1}`
+        : 'Continue';
+
+      const card = document.createElement('div');
+      card.className = 'poster-card img-loading-wrap';
+      card.innerHTML = `
+        <img alt="${item.title}" loading="lazy" />
+        <div class="history-play-chip"><span class="material-symbols-rounded filled">play_arrow</span></div>
+        <div class="badge-bottom">${badgeLabel}</div>
+      `;
+      attachImgLoader(card, card.querySelector('img'), imgUrl, FALLBACK_POSTER);
+
+      // Direct open watch page with remembered season & episode
+      card.addEventListener('click', () => {
+        openWatchRoute(item.media_type, item.id, item.season || 1, item.episode || 1);
+      });
+
+      if (showRemoveBtn) {
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'watchlist-remove-btn';
+        removeBtn.title = 'Remove from History';
+        removeBtn.innerHTML = '<span class="material-symbols-rounded">close</span>';
+        removeBtn.onclick = (e) => {
+          e.stopPropagation();
+          watchHistory = watchHistory.filter(h => !(String(h.id) === String(item.id) && h.media_type === item.media_type));
+          localStorage.setItem('ascineplex_watch_history', JSON.stringify(watchHistory));
+          showToast('info', 'History se hata diya');
+          renderHistoryPage();
+          renderHomeHistoryRow();
+        };
+        card.appendChild(removeBtn);
+      }
+
+      return card;
+    }
+
+    function renderHomeHistoryRow() {
+      const container = document.getElementById('homeHistoryContainer');
+      if (!container) return;
+      if (!watchHistory.length) { container.innerHTML = ''; return; }
+
+      container.innerHTML = `
+        <section class="row-section">
+          <div class="row-header">
+            <h3>Watch History <span class="material-symbols-rounded">chevron_right</span></h3>
+            <button class="row-header-link" onclick="window.location.hash='#history'">View All</button>
+          </div>
+          <div class="carousel" id="homeHistoryCarousel"></div>
+        </section>
+      `;
+
+      const carousel = document.getElementById('homeHistoryCarousel');
+      watchHistory.slice(0, 15).forEach(item => carousel.appendChild(createHistoryCard(item, false)));
+    }
+
+    function renderHistoryPage() {
+      const grid = document.getElementById('historyGrid');
+      const clearBtn = document.getElementById('clearHistoryPageBtn');
+      grid.innerHTML = '';
+      clearBtn.style.display = watchHistory.length ? 'grid' : 'none';
+
+      if (!watchHistory.length) {
+        grid.innerHTML = `<p style="grid-column:1/-1; color:var(--muted); padding:20px 0;">Watch history khali hai.</p>`;
+        return;
+      }
+
+      watchHistory.forEach(item => grid.appendChild(createHistoryCard(item, true)));
+    }
+
+    document.getElementById('clearHistoryPageBtn').onclick = async () => {
+      const res = await Swal.fire({
+        icon: 'warning',
+        title: 'Clear Watch History?',
+        text: 'Saari recently watched movies aur series hat jayengi.',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, Clear',
+        ...swalTheme()
+      });
+      if (res.isConfirmed) {
+        watchHistory = [];
+        localStorage.setItem('ascineplex_watch_history', '[]');
+        renderHistoryPage();
+        renderHomeHistoryRow();
+        showToast('info', 'Watch history cleared');
+      }
+    };
+
+    // ================= LIVE CHANNELS & SPORTS =================
+    async function initLiveChannelsPage() {
+      const grid = document.getElementById('liveChannelsGrid');
+      if (allIptvChannels.length) { applyChannelFilters(); return; }
+      grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:40px 0; color:var(--muted);">Extracting channels from IPTV playlist...</p>`;
+      try {
+        const res = await fetch(IPTV_ALL_URL);
+        if (!res.ok) throw new Error('Failed');
+        allIptvChannels = parseM3U(await res.text());
+        const catCounts = {};
+        allIptvChannels.forEach(c => { catCounts[c.group] = (catCounts[c.group] || 0) + 1; });
+        const topCats = ['All', ...Object.entries(catCounts).sort((a, b) => b[1] - a[1]).slice(0, 12).map(e => e[0])];
+        document.getElementById('channelCatPills').innerHTML = topCats.map(cat => `<button class="pill ${cat === 'All' ? 'active' : ''}" data-ccat="${cat}">${cat}</button>`).join('');
+        applyChannelFilters();
+      } catch (err) { grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:40px 0; color:var(--muted);">M3U playlist load nahi ho payi.</p>`; }
+    }
+
+    function applyChannelFilters() {
+      const q = document.getElementById('channelSearchInput').value.trim().toLowerCase();
+      filteredIptvChannels = allIptvChannels.filter(ch => (iptvActiveCat === 'All' || ch.group === iptvActiveCat) && (!q || ch.name.toLowerCase().includes(q) || ch.group.toLowerCase().includes(q)));
+      iptvShownCount = 60;
+      renderChannelGrid(filteredIptvChannels, 'liveChannelsGrid', iptvShownCount, 'channelsLoadMoreWrap', 'liveChannelPlayerBox', 'liveChannelVideo', 'liveChannelPlayerTitle');
+    }
+
+    function renderChannelGrid(list, gridId, limit, moreWrapId, boxId, videoId, titleId) {
+      const grid = document.getElementById(gridId);
+      grid.innerHTML = '';
+      if (!list.length) { grid.innerHTML = `<p style="grid-column:1/-1; color:var(--muted); padding:20px 0;">Koi channel nahi mila.</p>`; document.getElementById(moreWrapId).style.display = 'none'; return; }
+      list.slice(0, limit).forEach(ch => {
+        const card = document.createElement('div');
+        card.className = 'channel-card';
+        card.innerHTML = `
+          <div class="channel-top">
+            <div class="channel-logo-wrap">
+              ${ch.logo ? `<img src="${ch.logo}" alt="${ch.name}" loading="lazy" onerror="this.outerHTML='<span class=\\'material-symbols-rounded\\' style=\\'color:var(--accent);\\'>live_tv</span>'" />` : `<span class="material-symbols-rounded" style="color:var(--accent);">live_tv</span>`}
+            </div>
+            <span class="live-pill"><span class="live-dot"></span> LIVE</span>
+          </div>
+          <div><h4>${ch.name}</h4><p>${ch.group}</p></div>
+        `;
+        card.onclick = () => playLiveStream(ch, boxId, videoId, titleId);
+        grid.appendChild(card);
+      });
+      document.getElementById(moreWrapId).style.display = limit < list.length ? 'flex' : 'none';
+    }
+
+    document.getElementById('channelCatPills').addEventListener('click', (e) => {
+      const btn = e.target.closest('.pill');
+      if (!btn) return;
+      document.querySelectorAll('#channelCatPills .pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      iptvActiveCat = btn.dataset.ccat;
+      applyChannelFilters();
+    });
+    document.getElementById('channelSearchInput').addEventListener('input', () => applyChannelFilters());
+    document.getElementById('channelsLoadMoreBtn').onclick = () => { iptvShownCount += 60; renderChannelGrid(filteredIptvChannels, 'liveChannelsGrid', iptvShownCount, 'channelsLoadMoreWrap', 'liveChannelPlayerBox', 'liveChannelVideo', 'liveChannelPlayerTitle'); };
+
+    async function initLiveSportsPage() {
+      const grid = document.getElementById('liveSportsGrid');
+      if (allSportsChannels.length) { applySportsFilter(); return; }
+      grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:40px 0; color:var(--muted);">Loading open-source live sports channels...</p>`;
+      try {
+        const res = await fetch(IPTV_SPORTS_URL);
+        if (!res.ok) throw new Error('Failed');
+        allSportsChannels = parseM3U(await res.text());
+        applySportsFilter();
+      } catch (err) { grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:40px 0; color:var(--muted);">Live sports feed load nahi ho paya.</p>`; }
+    }
+
+    function applySportsFilter() {
+      const q = document.getElementById('sportsSearchInput').value.trim().toLowerCase();
+      filteredSportsChannels = allSportsChannels.filter(ch => !q || ch.name.toLowerCase().includes(q));
+      sportsShownCount = 60;
+      renderChannelGrid(filteredSportsChannels, 'liveSportsGrid', sportsShownCount, 'sportsLoadMoreWrap', 'liveSportsPlayerBox', 'liveSportsVideo', 'liveSportsPlayerTitle');
+    }
+    document.getElementById('sportsSearchInput').addEventListener('input', () => applySportsFilter());
+    document.getElementById('sportsLoadMoreBtn').onclick = () => { sportsShownCount += 60; renderChannelGrid(filteredSportsChannels, 'liveSportsGrid', sportsShownCount, 'sportsLoadMoreWrap', 'liveSportsPlayerBox', 'liveSportsVideo', 'liveSportsPlayerTitle'); };
+
+    // ================= TOP 10 MOVIES HERO CAROUSEL =================
+    function renderHeroCarousel(movies) {
+      const slider = document.getElementById('heroSlider'), dotsWrap = document.getElementById('heroDots');
+      const top10 = movies.slice(0, 10);
+      slider.innerHTML = ''; dotsWrap.innerHTML = '';
+
+      top10.forEach((item, idx) => {
+        const imgUrl = item.backdrop_path ? `${BACKDROP}${item.backdrop_path}` : (item.poster_path ? `${POSTER}${item.poster_path}` : FALLBACK_BACKDROP);
+        const slide = document.createElement('div');
+        slide.className = 'hero-slide img-loading-wrap';
+        slide.innerHTML = `
+          <img class="hero-bg-img" alt="${item.title}" />
+          <div class="hero-rank-badge">#${idx + 1} IN MOVIES</div>
+          <div class="hero-content">
+            <h1 class="hero-title">${item.title || 'Untitled'}</h1>
+            <div class="hero-meta">
+              <span>Movie</span> • <span>${(item.release_date || '2026').slice(0, 4)}</span> •
+              <span class="rating-pill"><span class="material-symbols-rounded filled" style="font-size:0.85rem;">star</span> ${item.vote_average ? item.vote_average.toFixed(1) : 'NR'}</span>
+            </div>
+            <p class="hero-overview">${item.overview || 'No description available.'}</p>
+            <div class="hero-buttons">
+              <button class="btn-play-hero"><span class="material-symbols-rounded filled">play_arrow</span> Play</button>
+              <button class="btn-info-hero"><span class="material-symbols-rounded">info</span> More Info</button>
+            </div>
+          </div>
+        `;
+        attachImgLoader(slide, slide.querySelector('.hero-bg-img'), imgUrl, FALLBACK_BACKDROP);
+        slide.querySelector('.btn-play-hero').onclick = () => openWatchRoute('movie', item.id);
+        slide.querySelector('.btn-info-hero').onclick = () => openItemPage(item.id, 'movie');
+        slider.appendChild(slide);
+
+        const dot = document.createElement('button');
+        dot.className = `hero-dot ${idx === 0 ? 'active' : ''}`;
+        dot.onclick = () => { heroCurrentIndex = idx; slider.scrollTo({ left: idx * (slider.clientWidth + 12), behavior: 'smooth' }); updateHeroDots(idx); };
+        dotsWrap.appendChild(dot);
+      });
+
+      function updateHeroDots(activeIdx) { dotsWrap.querySelectorAll('.hero-dot').forEach((d, i) => d.classList.toggle('active', i === activeIdx)); }
+      slider.onscroll = () => {
+        const idx = Math.round(slider.scrollLeft / (slider.clientWidth + 12));
+        if (idx !== heroCurrentIndex && idx >= 0 && idx < top10.length) { heroCurrentIndex = idx; updateHeroDots(idx); }
+      };
+
+      clearInterval(heroAutoTimer);
+      if (heroAutoSlide && top10.length > 1) {
+        heroAutoTimer = setInterval(() => {
+          if (document.getElementById('homePage').style.display === 'none') return;
+          heroCurrentIndex = (heroCurrentIndex + 1) % top10.length;
+          slider.scrollTo({ left: heroCurrentIndex * (slider.clientWidth + 12), behavior: 'smooth' });
+          updateHeroDots(heroCurrentIndex);
+        }, 5000);
+      }
+    }
+
+    // ================= HOMEPAGE =================
+    const ROW_CONFIGS = [
+      { title: 'Trending Now', endpoint: '/trending/all/day', type: 'mixed', badge: 'Recently added' },
+      { title: 'Popular Movies', endpoint: '/movie/popular', type: 'movie', badge: 'Recently added' },
+      { title: 'Top 10 Movies Today', endpoint: '/trending/movie/day', type: 'movie', ranked: true },
+      { title: 'Top Rated Movies', endpoint: '/movie/top_rated', type: 'movie' },
+      { title: 'Popular TV Shows', endpoint: '/tv/popular', type: 'tv', badge: 'New Episode' },
+      { title: 'Top 10 TV Shows Today', endpoint: '/trending/tv/day', type: 'tv', ranked: true },
+      { title: 'Top Rated TV Shows', endpoint: '/tv/top_rated', type: 'tv' },
+      { title: 'Action & Adventure Movies', endpoint: '/discover/movie?with_genres=28', type: 'movie' },
+      { title: 'Comedy Movies', endpoint: '/discover/movie?with_genres=35', type: 'movie' },
+      { title: 'Drama Movies', endpoint: '/discover/movie?with_genres=18', type: 'movie' },
+      { title: 'Sci-Fi Movies', endpoint: '/discover/movie?with_genres=878', type: 'movie' },
+      { title: 'Horror Movies', endpoint: '/discover/movie?with_genres=27', type: 'movie' },
+      { title: 'Comedy TV Shows', endpoint: '/discover/tv?with_genres=35', type: 'tv' },
+      { title: 'Drama TV Shows', endpoint: '/discover/tv?with_genres=18', type: 'tv' },
+      { title: 'Crime TV Shows', endpoint: '/discover/tv?with_genres=80', type: 'tv' },
+      { title: 'Sci-Fi & Fantasy TV Shows', endpoint: '/discover/tv?with_genres=10765', type: 'tv' }
+    ];
+
+    function createPosterCard(item, defaultType, index, badgeText, showTop10) {
+      const type = item.media_type || defaultType, isPerson = type === 'person';
+      const imgUrl = isPerson ? (item.profile_path ? `${CAST_IMG}${item.profile_path}` : FALLBACK_PROFILE) : (item.poster_path ? `${POSTER}${item.poster_path}` : FALLBACK_POSTER);
+      const fallbackUrl = isPerson ? FALLBACK_PROFILE : FALLBACK_POSTER;
+      const title = item.title || item.name || 'Untitled', subText = item.character || item.known_for_department || '';
+
+      const card = document.createElement('div');
+      card.className = 'poster-card img-loading-wrap';
+      card.innerHTML = `
+        ${!isPerson && showTop10 && index < 3 ? '<div class="badge-top10">TOP<br>10</div>' : ''}
+        <img alt="${title}" loading="lazy" />
+        ${!isPerson && badgeText && index < 4 ? `<div class="badge-bottom">${badgeText}</div>` : ''}
+        ${isPerson ? `<div class="actor-name-overlay"><strong>${title}</strong>${subText ? `<span>${subText}</span>` : ''}</div>` : ''}
+      `;
+      attachImgLoader(card, card.querySelector('img'), imgUrl, fallbackUrl);
+      card.addEventListener('click', () => openItemPage(item.id, type));
+      return card;
+    }
+
+    async function loadHomepage() {
+      const rowsContainer = document.getElementById('rowsContainer');
+      rowsContainer.innerHTML = '<p style="text-align:center; padding:30px; color:var(--muted);">Loading...</p>';
+      renderHomeHistoryRow();
+
+      const results = await Promise.all(ROW_CONFIGS.map(cfg => fetchTMDB(cfg.endpoint)));
+      rowsContainer.innerHTML = '';
+
+      const top10Movies = results[2]?.results || results[1]?.results || [];
+      if (top10Movies.length) renderHeroCarousel(top10Movies);
+
+      ROW_CONFIGS.forEach((cfg, idx) => {
+        const data = results[idx];
+        if (!data || !data.results || !data.results.length) return;
+        const items = data.results.filter(i => i.media_type !== 'person');
+        const section = document.createElement('section');
+        section.className = 'row-section';
+        section.innerHTML = `<div class="row-header"><h3>${cfg.title} <span class="material-symbols-rounded">chevron_right</span></h3></div><div class="carousel"></div>`;
+        const carousel = section.querySelector('.carousel');
+        const list = cfg.ranked ? items.slice(0, 10) : items.slice(0, 14);
+
+        list.forEach((item, i) => {
+          const defType = cfg.type === 'mixed' ? (item.first_air_date ? 'tv' : 'movie') : cfg.type;
+          if (cfg.ranked) {
+            const wrap = document.createElement('div');
+            wrap.className = 'top10-item';
+            wrap.innerHTML = `<div class="rank-num">${i + 1}</div>`;
+            wrap.appendChild(createPosterCard(item, defType, i, 'Recently added', false));
+            carousel.appendChild(wrap);
+          } else {
+            carousel.appendChild(createPosterCard(item, defType, i, cfg.badge, true));
+          }
+        });
+        rowsContainer.appendChild(section);
+      });
+    }
+
+    // ================= SETTINGS =================
+    function renderSettingsPage() {
+      const body = document.getElementById('settingsBody');
+      const serverOptions = (selectedName) => SERVERS.map(s =>
+        `<option value="${s.n}" ${s.n === selectedName ? 'selected' : ''}>${s.n}</option>`
+      ).join('');
+
+      body.innerHTML = `
+        <div class="settings-group-title">Appearance</div>
+        <div class="settings-group">
+          <div class="setting-row"><div class="setting-left"><span class="material-symbols-rounded">contrast</span><div><h4>App Theme</h4><p>Current: ${currentTheme.toUpperCase()}</p></div></div><button class="setting-btn" id="setThemeCycleBtn">Switch</button></div>
+          <div class="setting-row"><div class="setting-left"><span class="material-symbols-rounded">view_carousel</span><div><h4>Hero Auto-Slide</h4><p>Top 10 carousel auto-scroll</p></div></div><button class="setting-btn" id="setAutoSlideBtn">${heroAutoSlide ? 'ON' : 'OFF'}</button></div>
+        </div>
+
+        <div class="settings-group-title">Playback Servers</div>
+        <div class="settings-group">
+          <div class="setting-row">
+            <div class="setting-left"><span class="material-symbols-rounded">movie</span><div><h4>Default Movie Server</h4><p>Auto-selected for movies</p></div></div>
+            <select class="setting-select" id="setMovieServerSelect">${serverOptions(defaultMovieServer)}</select>
+          </div>
+          <div class="setting-row">
+            <div class="setting-left"><span class="material-symbols-rounded">tv</span><div><h4>Default TV Server</h4><p>Auto-selected for series</p></div></div>
+            <select class="setting-select" id="setTvServerSelect">${serverOptions(defaultTvServer)}</select>
+          </div>
+        </div>
+
+        <div class="settings-group-title">Data & Storage</div>
+        <div class="settings-group">
+          <div class="setting-row">
+            <div class="setting-left"><span class="material-symbols-rounded">favorite</span><div><h4>Watchlist</h4><p>${watchlist.length} saved item(s)</p></div></div>
+            <div class="setting-actions">
+              <button class="setting-btn" id="setViewWlBtn">View</button>
+              <button class="setting-btn danger" id="setClearWlBtn">Clear</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-left"><span class="material-symbols-rounded">history</span><div><h4>Watch History</h4><p>${watchHistory.length} watched item(s)</p></div></div>
+            <div class="setting-actions">
+              <button class="setting-btn" id="setViewHistBtn">View</button>
+              <button class="setting-btn danger" id="setClearHistBtn">Clear</button>
+            </div>
+          </div>
+          <div class="setting-row"><div class="setting-left"><span class="material-symbols-rounded">done_all</span><div><h4>Reset Watched Episodes</h4><p>Clear episode watch ticks</p></div></div><button class="setting-btn danger" id="setClearEpsBtn">Reset</button></div>
+        </div>
+
+        <div class="settings-group-title">About</div>
+        <div class="settings-group">
+          <div class="setting-row"><div class="setting-left"><span class="material-symbols-rounded">info</span><div><h4>AS CINEPLEX</h4><p>Powered by TMDB API • Multi-Server + Vidstack + IPTV-Org</p></div></div></div>
+        </div>
+      `;
+
+      document.getElementById('setThemeCycleBtn').onclick = () => { applyTheme(themeModes[(themeModes.indexOf(currentTheme) + 1) % themeModes.length]); renderSettingsPage(); showToast('info', `Theme: ${currentTheme.toUpperCase()}`); };
+      document.getElementById('setAutoSlideBtn').onclick = () => { heroAutoSlide = !heroAutoSlide; localStorage.setItem('ascineplex_autoslide', heroAutoSlide); renderSettingsPage(); showToast('info', `Auto-Slide: ${heroAutoSlide ? 'ON' : 'OFF'}`); };
+
+      document.getElementById('setMovieServerSelect').onchange = (e) => {
+        defaultMovieServer = e.target.value;
+        localStorage.setItem('ascineplex_default_movie_server', defaultMovieServer);
+        showToast('success', `Movie server: ${defaultMovieServer}`);
+      };
+      document.getElementById('setTvServerSelect').onchange = (e) => {
+        defaultTvServer = e.target.value;
+        localStorage.setItem('ascineplex_default_tv_server', defaultTvServer);
+        showToast('success', `TV server: ${defaultTvServer}`);
+      };
+
+      document.getElementById('setViewWlBtn').onclick = () => { window.location.hash = '#watchlist'; };
+      document.getElementById('setClearWlBtn').onclick = () => { watchlist = []; localStorage.setItem('ascineplex_watchlist', '[]'); renderSettingsPage(); showToast('info', 'Watchlist cleared'); };
+
+      document.getElementById('setViewHistBtn').onclick = () => { window.location.hash = '#history'; };
+      document.getElementById('setClearHistBtn').onclick = () => { watchHistory = []; localStorage.setItem('ascineplex_watch_history', '[]'); renderHomeHistoryRow(); renderSettingsPage(); showToast('info', 'Watch history cleared'); };
+
+      document.getElementById('setClearEpsBtn').onclick = () => { watchedEpisodes = {}; localStorage.setItem('ascineplex_watched_eps', '{}'); showToast('info', 'Episode history reset'); };
+    }
+
+    // ================= SEARCH =================
+    function updateLoadMoreVisibility() { document.getElementById('searchLoadMoreWrap').style.display = searchPageNum < searchTotalPages ? 'flex' : 'none'; }
+
+    async function initSearchPage() {
+      const input = document.getElementById('liveSearchInput'), q = input.value.trim();
+      document.getElementById('searchClearBtn').style.display = q ? 'grid' : 'none';
+      if (q) performLiveSearch(q, false, 1, false);
+      else { document.getElementById('suggestionsBox').style.display = 'none'; loadSearchDefaultByFilter(1, false); }
+      setTimeout(() => input.focus(), 80);
+    }
+
+    async function loadSearchDefaultByFilter(page = 1, append = false) {
+      const label = document.getElementById('searchSectionLabel'), grid = document.getElementById('searchBrowseGrid');
+      searchPageNum = page;
+      if (!append) { grid.innerHTML = `<p style="grid-column:1/-1; color:var(--muted); padding:20px 0;">Loading...</p>`; document.getElementById('searchLoadMoreWrap').style.display = 'none'; }
+      let endpoint = `/trending/movie/week?page=${page}`;
+      if (searchFilter === 'movie') { label.textContent = 'TRENDING MOVIES'; endpoint = `/trending/movie/week?page=${page}`; }
+      else if (searchFilter === 'tv') { label.textContent = 'TRENDING SERIES'; endpoint = `/trending/tv/week?page=${page}`; }
+      else { label.textContent = 'POPULAR ACTORS'; endpoint = `/person/popular?page=${page}`; }
+      const data = await fetchTMDB(endpoint);
+      searchTotalPages = data?.total_pages || 1;
+      renderBrowseGrid(data?.results || [], searchFilter, append);
+      updateLoadMoreVisibility();
+    }
+
+    function renderBrowseGrid(items, forcedType, append = false) {
+      const grid = document.getElementById('searchBrowseGrid');
+      if (!append) grid.innerHTML = '';
+      if (!append && !items.length) { grid.innerHTML = `<p style="grid-column:1/-1; color:var(--muted); padding:20px 0;">Koi result nahi mila.</p>`; return; }
+      items.forEach((item, i) => grid.appendChild(createPosterCard(item, forcedType, i, '', false)));
+    }
+
+    function setActiveSearchPill(filterType) {
+      searchFilter = filterType;
+      document.querySelectorAll('#searchFilterPills .pill').forEach(p => p.classList.toggle('active', p.dataset.sfilter === filterType));
+    }
+
+    async function performLiveSearch(query, showSuggestions = true, page = 1, append = false) {
+      const label = document.getElementById('searchSectionLabel'), grid = document.getElementById('searchBrowseGrid'), suggBox = document.getElementById('suggestionsBox');
+      searchPageNum = page;
+      label.textContent = `${searchFilter === 'movie' ? 'MOVIES' : (searchFilter === 'tv' ? 'SERIES' : 'ACTORS')} FOR "${query.toUpperCase()}"`;
+      if (!append) { grid.innerHTML = `<p style="grid-column:1/-1; color:var(--muted); padding:20px 0;">Searching...</p>`; document.getElementById('searchLoadMoreWrap').style.display = 'none'; }
+
+      const enc = encodeURIComponent(query);
+      if (append) {
+        const data = await fetchTMDB(`/search/${searchFilter}?query=${enc}&page=${page}`);
+        searchTotalPages = data?.total_pages || 1;
+        renderBrowseGrid(data?.results || [], searchFilter, true);
+        updateLoadMoreVisibility();
+        return;
+      }
+
+      const [mData, tData, pData] = await Promise.all([
+        fetchTMDB(`/search/movie?query=${enc}&page=1`),
+        fetchTMDB(`/search/tv?query=${enc}&page=1`),
+        fetchTMDB(`/search/person?query=${enc}&page=1`)
+      ]);
+
+      const mRes = mData?.results || [], tRes = tData?.results || [], pRes = pData?.results || [];
+      if (showSuggestions) {
+        const rows = [];
+        if (mRes[0]) rows.push({ icon: 'theaters', title: mRes[0].title, cat: 'Movies', filter: 'movie', results: mRes, pages: mData?.total_pages || 1 });
+        if (tRes[0]) rows.push({ icon: 'tv', title: tRes[0].name, cat: 'TV Shows', filter: 'tv', results: tRes, pages: tData?.total_pages || 1 });
+        if (pRes[0]) rows.push({ icon: 'person', title: pRes[0].name, cat: 'People', filter: 'person', results: pRes, pages: pData?.total_pages || 1 });
+        if (rows.length) {
+          suggBox.style.display = 'block'; suggBox.innerHTML = '';
+          rows.forEach(r => {
+            const div = document.createElement('div');
+            div.className = 'suggestion-row';
+            div.innerHTML = `<span class="material-symbols-rounded">${r.icon}</span><div class="sugg-text"><strong>${r.title}</strong><span class="in-cat">in ${r.cat}</span></div>`;
+            div.onclick = () => {
+              suggBox.style.display = 'none'; setActiveSearchPill(r.filter); searchPageNum = 1; searchTotalPages = r.pages;
+              label.textContent = `${r.filter === 'movie' ? 'MOVIES' : (r.filter === 'tv' ? 'SERIES' : 'ACTORS')} FOR "${query.toUpperCase()}"`;
+              renderBrowseGrid(r.results, r.filter, false); updateLoadMoreVisibility();
+            };
+            suggBox.appendChild(div);
+          });
+        } else suggBox.style.display = 'none';
+      } else suggBox.style.display = 'none';
+
+      const activeData = searchFilter === 'movie' ? mData : (searchFilter === 'tv' ? tData : pData);
+      searchTotalPages = activeData?.total_pages || 1;
+      renderBrowseGrid(activeData?.results || [], searchFilter, false);
+      updateLoadMoreVisibility();
+    }
+
+    document.getElementById('searchLoadMoreBtn').onclick = async () => {
+      const btn = document.getElementById('searchLoadMoreBtn'), icon = document.getElementById('loadMoreIcon');
+      if (btn.classList.contains('loading')) return;
+      btn.classList.add('loading'); icon.textContent = 'progress_activity';
+      const nextPage = searchPageNum + 1, q = document.getElementById('liveSearchInput').value.trim();
+      if (q) await performLiveSearch(q, false, nextPage, true);
+      else await loadSearchDefaultByFilter(nextPage, true);
+      btn.classList.remove('loading'); icon.textContent = 'expand_more';
+    };
+    document.getElementById('searchFilterPills').addEventListener('click', (e) => {
+      if (!e.target.classList.contains('pill')) return;
+      setActiveSearchPill(e.target.dataset.sfilter);
+      const q = document.getElementById('liveSearchInput').value.trim();
+      if (q) performLiveSearch(q, false, 1, false);
+      else { document.getElementById('suggestionsBox').style.display = 'none'; loadSearchDefaultByFilter(1, false); }
+    });
+    document.getElementById('liveSearchInput').addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      document.getElementById('searchClearBtn').style.display = val ? 'grid' : 'none';
+      clearTimeout(searchTimer);
+      if (!val) { document.getElementById('suggestionsBox').style.display = 'none'; loadSearchDefaultByFilter(1, false); return; }
+      searchTimer = setTimeout(() => performLiveSearch(val, true, 1, false), 350);
+    });
+    document.getElementById('searchClearBtn').onclick = () => {
+      const input = document.getElementById('liveSearchInput');
+      input.value = ''; document.getElementById('searchClearBtn').style.display = 'none';
+      document.getElementById('suggestionsBox').style.display = 'none';
+      loadSearchDefaultByFilter(1, false); input.focus();
+    };
+
+    // ================= WATCHLIST =================
+    function renderWatchlistPage() {
+      const grid = document.getElementById('watchlistGrid'), clearBtn = document.getElementById('clearWatchlistBtn');
+      grid.innerHTML = ''; clearBtn.style.display = watchlist.length ? 'grid' : 'none';
+      if (!watchlist.length) { grid.innerHTML = `<p style="grid-column:1/-1; color:var(--muted); padding:20px 0;">Watchlist khali hai.</p>`; return; }
+      watchlist.forEach((item, i) => {
+        const card = createPosterCard(item, item.media_type, i, '', false);
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'watchlist-remove-btn';
+        removeBtn.innerHTML = '<span class="material-symbols-rounded">close</span>';
+        removeBtn.onclick = (e) => {
+          e.stopPropagation();
+          watchlist = watchlist.filter(w => !(String(w.id) === String(item.id) && w.media_type === item.media_type));
+          localStorage.setItem('ascineplex_watchlist', JSON.stringify(watchlist));
+          showToast('info', 'Watchlist se hata diya');
+          renderWatchlistPage();
+        };
+        card.appendChild(removeBtn);
+        grid.appendChild(card);
+      });
+    }
+    document.getElementById('clearWatchlistBtn').onclick = async () => {
+      const res = await Swal.fire({ icon: 'warning', title: 'Clear Watchlist?', text: 'Saari saved movies aur shows hat jayengi.', showCancelButton: true, confirmButtonText: 'Yes, Clear', ...swalTheme() });
+      if (res.isConfirmed) { watchlist = []; localStorage.setItem('ascineplex_watchlist', '[]'); renderWatchlistPage(); showToast('info', 'Watchlist cleared'); }
+    };
+
+    // ================= ACTOR PAGE =================
+    async function renderActorPage(id) {
+      const container = document.getElementById('detailsContainer');
+      container.innerHTML = '<p style="text-align:center; padding:120px 20px; color:var(--muted);">Loading actor profile...</p>';
+      const data = await fetchTMDB(`/person/${id}?append_to_response=external_ids,movie_credits,tv_credits`);
+      if (!data) { Swal.fire({ icon: 'error', title: 'Not Found', text: 'Actor details load nahi ho payi.', ...swalTheme() }); window.location.hash = ''; return; }
+
+      const photoUrl = data.profile_path ? `${BACKDROP}${data.profile_path}` : FALLBACK_PROFILE;
+      const gender = { 1: 'Female', 2: 'Male', 3: 'Non-binary' }[data.gender] || 'N/A';
+      const ext = data.external_ids || {}, socials = [];
+      if (ext.instagram_id) socials.push({ name: 'Instagram', icon: 'photo_camera', url: `https://instagram.com/${ext.instagram_id}` });
+      if (ext.twitter_id) socials.push({ name: 'X / Twitter', icon: 'alternate_email', url: `https://x.com/${ext.twitter_id}` });
+      if (ext.facebook_id) socials.push({ name: 'Facebook', icon: 'public', url: `https://facebook.com/${ext.facebook_id}` });
+      if (ext.tiktok_id) socials.push({ name: 'TikTok', icon: 'music_note', url: `https://tiktok.com/@${ext.tiktok_id}` });
+      if (ext.imdb_id) socials.push({ name: 'IMDb', icon: 'movie', url: `https://www.imdb.com/name/${ext.imdb_id}` });
+      if (data.homepage) socials.push({ name: 'Website', icon: 'language', url: data.homepage });
+
+      const mergeCredits = (creditObj) => {
+        const map = new Map();
+        [...(creditObj?.cast || []), ...(creditObj?.crew || [])].forEach(item => { if (item.id && !map.has(item.id)) map.set(item.id, item); });
+        return Array.from(map.values()).sort((a, b) => ((b.popularity || 0) + (b.vote_count || 0) * 0.05) - ((a.popularity || 0) + (a.vote_count || 0) * 0.05));
+      };
+
+      const movies = mergeCredits(data.movie_credits), series = mergeCredits(data.tv_credits);
+      const bioText = data.biography || 'Biography available nahi hai.', isLongBio = bioText.length > 260;
+
+      container.innerHTML = `
+        <div class="detail-hero img-loading-wrap" id="actorHeroWrap"><img id="actorHeroImg" alt="${data.name}" /></div>
+        <div class="detail-body">
+          <h1 class="detail-title">${data.name}</h1>
+          <div class="detail-tmdb">${data.known_for_department || 'Actor'}</div>
+          ${socials.length ? `<div class="social-row">${socials.map(s => `<a class="social-pill" href="${s.url}" target="_blank" rel="noopener noreferrer"><span class="material-symbols-rounded">${s.icon}</span> ${s.name}</a>`).join('')}</div>` : ''}
+          <div class="info-card" style="margin-top:10px;">
+            <h3>Personal Info</h3>
+            <div class="info-grid-2">
+              <div class="info-block"><label>Department</label><div>${data.known_for_department || 'N/A'}</div></div>
+              <div class="info-block"><label>Gender</label><div>${gender}</div></div>
+              <div class="info-block"><label>Birthday</label><div>${data.birthday ? formatDate(data.birthday) + calcAge(data.birthday, data.deathday) : 'N/A'}</div></div>
+              <div class="info-block"><label>Place of Birth</label><div>${data.place_of_birth || 'N/A'}</div></div>
+            </div>
+          </div>
+          <div class="info-card">
+            <h3>Biography</h3>
+            <p class="detail-overview ${isLongBio ? 'bio-clamp' : ''}" id="actorBioText" style="margin-bottom:0; white-space:pre-line;">${bioText}</p>
+            ${isLongBio ? `<button class="read-more-btn" id="bioToggleBtn">Read more</button>` : ''}
+          </div>
+          <div style="margin-top:26px;">
+            <div class="detail-tabs" id="actorKnownTabs">
+              <button class="detail-tab active" data-atab="movies">Movies (${movies.length})</button>
+              <button class="detail-tab" data-atab="series">Series (${series.length})</button>
+            </div>
+            <div id="actorMoviesSec" class="tab-animate"><div class="browse-grid" id="actorMoviesGrid"></div></div>
+            <div id="actorSeriesSec" class="tab-animate" style="display:none;"><div class="browse-grid" id="actorSeriesGrid"></div></div>
+          </div>
+        </div>
+      `;
+      attachImgLoader(document.getElementById('actorHeroWrap'), document.getElementById('actorHeroImg'), photoUrl, FALLBACK_PROFILE);
+      const bioBtn = document.getElementById('bioToggleBtn');
+      if (bioBtn) bioBtn.onclick = () => { const exp = !document.getElementById('actorBioText').classList.toggle('bio-clamp'); bioBtn.textContent = exp ? 'Show less' : 'Read more'; };
+      const mGrid = document.getElementById('actorMoviesGrid');
+      if (movies.length) movies.forEach((m, i) => mGrid.appendChild(createPosterCard(m, 'movie', i, '', false)));
+      else mGrid.innerHTML = '<p style="grid-column:1/-1; color:var(--muted); font-size:0.85rem;">No movies found.</p>';
+      const sGrid = document.getElementById('actorSeriesGrid');
+      if (series.length) series.forEach((s, i) => sGrid.appendChild(createPosterCard(s, 'tv', i, '', false)));
+      else sGrid.innerHTML = '<p style="grid-column:1/-1; color:var(--muted); font-size:0.85rem;">No series found.</p>';
+      document.getElementById('actorKnownTabs').addEventListener('click', (e) => {
+        if (!e.target.classList.contains('detail-tab')) return;
+        document.querySelectorAll('#actorKnownTabs .detail-tab').forEach(t => t.classList.remove('active'));
+        e.target.classList.add('active');
+        document.getElementById('actorMoviesSec').style.display = e.target.dataset.atab === 'movies' ? 'block' : 'none';
+        document.getElementById('actorSeriesSec').style.display = e.target.dataset.atab === 'series' ? 'block' : 'none';
+      });
+    }
+
+    // ================= MOVIE & TV DETAILS PAGE =================
+    async function renderDetailsPage(id, type) {
+      const container = document.getElementById('detailsContainer');
+      container.innerHTML = '<p style="text-align:center; padding:120px 20px; color:var(--muted);">Loading details...</p>';
+      const data = await fetchTMDB(`/${type}/${id}?append_to_response=credits,videos,similar`);
+      if (!data) { Swal.fire({ icon: 'error', title: 'Not Found', text: 'Details load nahi ho payi.', ...swalTheme() }); window.location.hash = ''; return; }
+
+      const title = data.title || data.name || 'Untitled';
+      const backdropUrl = data.backdrop_path ? `${BACKDROP}${data.backdrop_path}` : (data.poster_path ? `${POSTER}${data.poster_path}` : FALLBACK_BACKDROP);
+      const rating = data.vote_average ? data.vote_average.toFixed(1) : 'NR';
+      const year = (data.release_date || data.first_air_date || '').slice(0, 4);
+      const lang = (data.spoken_languages?.[0]?.english_name) || (data.original_language || 'EN').toUpperCase();
+      const genresArr = (data.genres || []).map(g => g.name);
+      const castList = (data.credits?.cast || []).slice(0, 18);
+      const castNames = castList.slice(0, 6).map(c => c.name).join(', ') || 'N/A';
+      const director = (data.credits?.crew || []).find(c => c.job === 'Director')?.name;
+      const isSaved = watchlist.some(w => String(w.id) === String(id) && w.media_type === type);
+      const videos = data.videos?.results || [];
+      const trailer = videos.find(v => v.site === 'YouTube' && v.type === 'Trailer') || videos.find(v => v.site === 'YouTube');
+      const metaLine = type === 'tv'
+        ? `${year} • ${data.adult ? '18+' : '16+'} • ${data.number_of_seasons || 1} Season${(data.number_of_seasons || 1) > 1 ? 's' : ''} • ${lang}`
+        : `${year} • ${formatRuntime(data.runtime)} • ${lang}`;
+      const similarItems = (data.similar?.results || []).slice(0, 12);
+      const validSeasons = (data.seasons || []).filter(s => s.season_number > 0);
+
+      const histItem = watchHistory.find(h => String(h.id) === String(id) && h.media_type === type);
+      const resumeSeason = histItem?.season || validSeasons[0]?.season_number || 1;
+      const resumeEpisode = histItem?.episode || 1;
+      const watchBtnLabel = (type === 'tv' && histItem)
+        ? `Resume S${resumeSeason} E${resumeEpisode}`
+        : 'Watch Now';
+
+      container.innerHTML = `
+        <div class="detail-hero img-loading-wrap" id="detailHeroWrap"><img id="detailBackdropImg" alt="${title}" /></div>
+        <div class="detail-body">
+          <h1 class="detail-title">${title}</h1>
+          <div class="detail-tmdb">TMDB ${rating}</div>
+          <div class="detail-meta">${metaLine}</div>
+          <p class="detail-overview detail-overview-clamp">${data.overview || 'No description available.'}</p>
+          <div class="detail-genres-inline">${genresArr.join(' <span>|</span> ')}</div>
+
+          <button class="btn-watch-now" id="watchNowBtn"><span class="material-symbols-rounded filled">play_arrow</span> ${watchBtnLabel}</button>
+
+          <div class="action-bar">
+            <button class="action-item ${isSaved ? 'active' : ''}" id="detailWatchlistBtn">
+              <span class="material-symbols-rounded ${isSaved ? 'filled' : ''}" id="wlIco">favorite</span>
+              <span>Watchlist</span>
+            </button>
+            <button class="action-item" id="detailTrailerBtn"><span class="material-symbols-rounded">movie</span><span>Trailer</span></button>
+            ${type === 'movie' ? `<button class="action-item" id="detailDownloadBtn"><span class="material-symbols-rounded">download</span><span>Download</span></button>` : ''}
+            <button class="action-item" id="detailShareBtn"><span class="material-symbols-rounded">share</span><span>Share</span></button>
+            <button class="action-item" id="detailReportBtn"><span class="material-symbols-rounded">flag</span><span>Report</span></button>
+          </div>
+
+          <div class="detail-player" id="detailPlayer"></div>
+
+          <div class="detail-tabs" id="detailTabs">
+            ${type === 'tv' ? `<button class="detail-tab active" data-tab="episodes">Episodes</button>` : ''}
+            <button class="detail-tab ${type === 'movie' ? 'active' : ''}" data-tab="cast">Cast</button>
+            <button class="detail-tab" data-tab="similar">More Like This</button>
+          </div>
+
+          ${type === 'tv' ? `
+            <div id="episodesSection" class="tab-animate">
+              <div class="season-tabs" id="seasonTabs">
+                ${validSeasons.map((s) => `<button class="season-tab ${s.season_number === resumeSeason ? 'active' : ''}" data-season="${s.season_number}">Season ${s.season_number}</button>`).join('')}
+              </div>
+              <div class="ep-controls">
+                <button class="ep-ctrl-btn" id="sortEpBtn"><span class="material-symbols-rounded">swap_vert</span> Oldest first</button>
+                <button class="ep-ctrl-btn" id="markSeasonBtn"><span class="material-symbols-rounded">done_all</span> Mark season watched</button>
+              </div>
+              <div class="episodes-list" id="episodesList"></div>
+            </div>
+          ` : ''}
+
+          <div id="castSection" class="tab-animate" style="display: ${type === 'movie' ? 'block' : 'none'};">
+            <div class="carousel" id="castCarousel" style="padding-left:0; padding-right:0;"></div>
+          </div>
+
+          <div id="similarSection" class="tab-animate" style="display: none;">
+            <div class="carousel" id="similarCarousel" style="padding-left:0; padding-right:0;"></div>
+          </div>
+
+          <div class="info-card">
+            <h3>${title}</h3>
+            <div class="info-card-meta"><span class="red">TMDB ${rating}</span> • ${metaLine}</div>
+            <p class="detail-overview" style="margin-bottom:0;">${data.overview || 'No description available.'}</p>
+            <div class="info-block"><label>Genres</label><div>${genresArr.join(', ') || 'N/A'}</div></div>
+            <div class="info-block"><label>Cast</label><div>${castNames}</div></div>
+            ${director ? `<div class="info-block"><label>Director</label><div>${director}</div></div>` : ''}
+            <div class="info-block"><label>Language</label><div>${lang}</div></div>
+            <div class="info-block"><label>${type === 'tv' ? 'First aired' : 'Released'}</label><div>${formatDate(data.release_date || data.first_air_date)}</div></div>
+            <div class="info-block"><label>Status</label><div>${data.status || 'N/A'}</div></div>
+          </div>
+        </div>
+      `;
+
+      attachImgLoader(document.getElementById('detailHeroWrap'), document.getElementById('detailBackdropImg'), backdropUrl, FALLBACK_BACKDROP);
+
+      const castCarousel = document.getElementById('castCarousel');
+      if (castList.length) castList.forEach((p, i) => castCarousel.appendChild(createPosterCard({ ...p, media_type: 'person' }, 'person', i, '', false)));
+      else castCarousel.innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">Cast info available nahi hai.</p>';
+
+      const simCarousel = document.getElementById('similarCarousel');
+      if (similarItems.length) similarItems.forEach((item, i) => simCarousel.appendChild(createPosterCard(item, type, i, '', false)));
+      else simCarousel.innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">No similar titles found.</p>';
+
+      document.getElementById('detailTabs').addEventListener('click', (e) => {
+        if (!e.target.classList.contains('detail-tab')) return;
+        const tabName = e.target.dataset.tab;
+        document.querySelectorAll('#detailTabs .detail-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabName));
+        const epSec = document.getElementById('episodesSection');
+        if (epSec) epSec.style.display = tabName === 'episodes' ? 'block' : 'none';
+        document.getElementById('castSection').style.display = tabName === 'cast' ? 'block' : 'none';
+        document.getElementById('similarSection').style.display = tabName === 'similar' ? 'block' : 'none';
+      });
+
+      document.getElementById('watchNowBtn').onclick = () => {
+        if (type === 'movie') openWatchRoute('movie', id);
+        else openWatchRoute('tv', id, resumeSeason, resumeEpisode);
+      };
+
+      document.getElementById('detailTrailerBtn').onclick = async () => {
+        const playerBox = document.getElementById('detailPlayer');
+        const trailerBtn = document.getElementById('detailTrailerBtn');
+
+        if (playerBox.style.display === 'block') { destroyTrailerPlayer(); return; }
+        if (!trailer) { Swal.fire({ icon: 'warning', title: 'Trailer Nahi Mila', text: 'TMDB par iska trailer available nahi hai.', ...swalTheme() }); return; }
+
+        trailerBtn.classList.add('active');
+        playerBox.style.display = 'block';
+        playerBox.innerHTML = `<div id="vidstackTarget"></div>`;
+        playerBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        try {
+          const { VidstackPlayer, VidstackPlayerLayout } = await import('https://cdn.vidstack.io/player');
+          const layout = new VidstackPlayerLayout();
+
+          activeTrailerPlayer = await VidstackPlayer.create({
+            target: '#vidstackTarget',
+            src: `youtube/${trailer.key}`,
+            viewType: 'video',
+            streamType: 'on-demand',
+            logLevel: 'warn',
+            crossOrigin: true,
+            playsInline: true,
+            autoplay: true,
+            title: `${title} - Trailer`,
+            poster: backdropUrl,
+            layout
+          });
+
+          activeTrailerPlayer.addEventListener('can-play', () => {
+            if (!activeTrailerPlayer) return;
+            activeTrailerPlayer.play().catch(() => {
+              if (!activeTrailerPlayer) return;
+              activeTrailerPlayer.muted = true;
+              activeTrailerPlayer.play().catch(() => {});
+            });
+          });
+        } catch (err) {
+          console.error('Vidstack load error:', err);
+          destroyTrailerPlayer();
+          Swal.fire({ icon: 'error', title: 'Player Error', text: 'Vidstack player load nahi ho paya.', ...swalTheme() });
+        }
+      };
+
+      document.getElementById('detailWatchlistBtn').onclick = (e) => {
+        const btn = e.currentTarget, ico = document.getElementById('wlIco');
+        const idx = watchlist.findIndex(w => String(w.id) === String(id) && w.media_type === type);
+        if (idx > -1) {
+          watchlist.splice(idx, 1); btn.classList.remove('active'); ico.classList.remove('filled');
+          showToast('info', 'Watchlist se hata diya');
+        } else {
+          watchlist.push({ id: Number(id), media_type: type, title, poster_path: data.poster_path });
+          btn.classList.add('active'); ico.classList.add('filled');
+          showToast('success', 'Watchlist mein add ho gaya');
+        }
+        localStorage.setItem('ascineplex_watchlist', JSON.stringify(watchlist));
+      };
+
+      const dlBtn = document.getElementById('detailDownloadBtn');
+      if (dlBtn) dlBtn.onclick = () => openDownloadModal({ type: 'movie', id, title });
+
+      document.getElementById('detailShareBtn').onclick = async () => {
+        const url = window.location.href;
+        if (navigator.share) navigator.share({ title, url }).catch(() => {});
+        else { await navigator.clipboard.writeText(url); showToast('success', 'Link copied to clipboard!'); }
+      };
+
+      document.getElementById('detailReportBtn').onclick = async () => {
+        const { value: issue } = await Swal.fire({ title: 'Report an Issue', input: 'text', inputPlaceholder: 'Describe the problem...', showCancelButton: true, ...swalTheme() });
+        if (issue) showToast('success', 'Report submitted. Thanks!');
+      };
+
+      if (type === 'tv') {
+        let currentSeasonNum = resumeSeason;
+        let currentEpisodes = [], newestFirst = false;
+        const areAllSeasonWatched = () => currentEpisodes.length && currentEpisodes.every(ep => !!watchedEpisodes[`${id}_S${currentSeasonNum}E${ep.episode_number}`]);
+
+        function updateSeasonToggleBtn() {
+          const btn = document.getElementById('markSeasonBtn');
+          if (!btn) return;
+          btn.innerHTML = areAllSeasonWatched()
+            ? `<span class="material-symbols-rounded">done_all</span> Mark season unwatched`
+            : `<span class="material-symbols-rounded">done_all</span> Mark season watched`;
+        }
+
+        async function loadSeason(seasonNum) {
+          currentSeasonNum = seasonNum;
+          document.getElementById('episodesList').innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">Loading episodes...</p>';
+          const sData = await fetchTMDB(`/tv/${id}/season/${seasonNum}`);
+          currentEpisodes = sData?.episodes || [];
+          drawEpisodes();
+        }
+
+        function drawEpisodes() {
+          const epList = document.getElementById('episodesList');
+          const list = newestFirst ? [...currentEpisodes].reverse() : currentEpisodes;
+          updateSeasonToggleBtn();
+          if (!list.length) { epList.innerHTML = '<p style="color:var(--muted);">No episodes available.</p>'; return; }
+
+          epList.innerHTML = '';
+          list.forEach(ep => {
+            const epKey = `${id}_S${currentSeasonNum}E${ep.episode_number}`;
+            const isWatched = !!watchedEpisodes[epKey];
+            const thumbUrl = ep.still_path ? `${STILL_IMG}${ep.still_path}` : FALLBACK_STILL;
+            const epName = ep.name || `Episode ${ep.episode_number}`;
+
+            const row = document.createElement('div');
+            row.className = `ep-row ${isWatched ? 'is-watched' : ''}`;
+            row.innerHTML = `
+              <div class="ep-thumb img-loading-wrap">
+                <img alt="${epName}" loading="lazy" />
+                <span class="material-symbols-rounded filled ep-play-overlay">play_arrow</span>
+                <div class="ep-watched-badge"><span class="material-symbols-rounded">check</span></div>
+              </div>
+              <div class="ep-right">
+                <div class="ep-top-line">
+                  <h4>${epName}</h4>
+                  <div class="ep-actions">
+                    <button class="ep-icon-btn ep-watch-btn ${isWatched ? 'watched' : ''}" title="${isWatched ? 'Mark Unwatched' : 'Mark Watched'}">
+                      <span class="material-symbols-rounded">check</span>
+                    </button>
+                    <button class="ep-icon-btn ep-dl-btn" title="Download Episode">
+                      <span class="material-symbols-rounded">download</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="ep-meta-line">
+                  S${currentSeasonNum} E${ep.episode_number}<span class="dot">•</span>${formatDate(ep.air_date)}<span class="dot">•</span>${ep.runtime ? formatRuntime(ep.runtime) : 'N/A'}${isWatched ? `<span class="dot">•</span><span class="watched-text">Watched</span>` : ''}
+                </div>
+              </div>
+            `;
+
+            const thumbWrap = row.querySelector('.ep-thumb');
+            attachImgLoader(thumbWrap, thumbWrap.querySelector('img'), thumbUrl, FALLBACK_STILL);
+
+            row.onclick = () => openWatchRoute('tv', id, currentSeasonNum, ep.episode_number);
+
+            row.querySelector('.ep-watch-btn').onclick = (e) => {
+              e.stopPropagation();
+              watchedEpisodes[epKey] = !watchedEpisodes[epKey];
+              localStorage.setItem('ascineplex_watched_eps', JSON.stringify(watchedEpisodes));
+              drawEpisodes();
+            };
+
+            row.querySelector('.ep-dl-btn').onclick = (e) => {
+              e.stopPropagation();
+              openDownloadModal({
+                type: 'tv', id, season: currentSeasonNum, episode: ep.episode_number,
+                title: `${title} — S${currentSeasonNum} E${ep.episode_number}`
+              });
+            };
+
+            epList.appendChild(row);
+          });
+        }
+
+        document.getElementById('seasonTabs').addEventListener('click', (e) => {
+          if (!e.target.classList.contains('season-tab')) return;
+          document.querySelectorAll('.season-tab').forEach(b => b.classList.remove('active'));
+          e.target.classList.add('active');
+          loadSeason(Number(e.target.dataset.season));
+        });
+
+        document.getElementById('sortEpBtn').onclick = (e) => {
+          newestFirst = !newestFirst;
+          e.currentTarget.innerHTML = `<span class="material-symbols-rounded">swap_vert</span> ${newestFirst ? 'Newest first' : 'Oldest first'}`;
+          drawEpisodes();
+        };
+
+        document.getElementById('markSeasonBtn').onclick = () => {
+          const allWatched = areAllSeasonWatched();
+          currentEpisodes.forEach(ep => { watchedEpisodes[`${id}_S${currentSeasonNum}E${ep.episode_number}`] = !allWatched; });
+          localStorage.setItem('ascineplex_watched_eps', JSON.stringify(watchedEpisodes));
+          drawEpisodes();
+          showToast(allWatched ? 'info' : 'success', allWatched ? `Season ${currentSeasonNum} unmarked` : `Season ${currentSeasonNum} marked watched`);
+        };
+
+        loadSeason(currentSeasonNum);
+      }
+    }
+
+    // ================= GLOBAL NAVIGATION =================
+    document.getElementById('homeNavPills').addEventListener('click', (e) => {
+      const btn = e.target.closest('.pill');
+      if (btn && btn.dataset.route) window.location.hash = btn.dataset.route;
+    });
+
+    document.getElementById('searchNavBtn').onclick = () => { window.location.hash = '#search'; };
+    document.getElementById('watchlistNavBtn').onclick = () => { window.location.hash = '#watchlist'; };
+    document.getElementById('logoBtn').onclick = () => { window.location.hash = ''; };
+
+    document.getElementById('themeBtn').onclick = () => {
+      const next = themeModes[(themeModes.indexOf(currentTheme) + 1) % themeModes.length];
+      applyTheme(next);
+      showToast('info', `Theme: ${next.toUpperCase()}`);
+    };
+
+    handleRoute();
+  </script>
+</body>
+</html>
